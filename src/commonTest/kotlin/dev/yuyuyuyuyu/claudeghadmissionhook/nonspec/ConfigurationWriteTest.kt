@@ -250,4 +250,89 @@ class ConfigurationWriteTest {
         // Assert
         assertNull(outcome.decision)
     }
+
+    @Test
+    fun `should let a shell command through that names a repository of the same name`() {
+        // Arrange
+        val payload = bashPayload(command = "gh pr view 2 -R github.com/owner/claude-gh-admission-hook")
+
+        // Act
+        val outcome = sandbox.hook(payload = payload)
+
+        // Assert
+        assertNull(outcome.decision)
+    }
+
+    @Test
+    fun `should let a shell command through that names a clone of the same name`() {
+        // Arrange
+        val payload = bashPayload(command = "ls ~/Documents/GitHub/claude-gh-admission-hook")
+
+        // Act
+        val outcome = sandbox.hook(payload = payload)
+
+        // Assert
+        assertNull(outcome.decision)
+    }
+
+    @Test
+    fun `should let a shell command through that names a file whose name only starts with the folder name`() {
+        // Arrange
+        val payload = bashPayload(command = "ls build/bin/claude-gh-admission-hook.kexe")
+
+        // Act
+        val outcome = sandbox.hook(payload = payload)
+
+        // Assert
+        assertNull(outcome.decision)
+    }
+
+    @Test
+    fun `should deny a shell command that names the configuration folder on its own`() {
+        // Arrange
+        val payload = bashPayload(command = "cd ~/.config && cat claude-gh-admission-hook/config.json")
+
+        // Act
+        val outcome = sandbox.hook(payload = payload)
+
+        // Assert
+        assertEquals("deny", outcome.decision)
+    }
+
+    @Test
+    fun `should deny a shell command that names the configuration folder under a variable`() {
+        // Arrange
+        val payload = bashPayload(command = """echo x > "${'$'}XDG_CONFIG_HOME"/claude-gh-admission-hook/config.json""")
+
+        // Act
+        val outcome = sandbox.hook(payload = payload)
+
+        // Assert
+        assertEquals("deny", outcome.decision)
+    }
+
+    @Test
+    fun `should deny a shell command that names the configuration folder under a glob`() {
+        // Arrange
+        val payload = bashPayload(command = "cat ~/*/claude-gh-admission-hook/config.json")
+
+        // Act
+        val outcome = sandbox.hook(payload = payload)
+
+        // Assert
+        assertEquals("deny", outcome.decision)
+    }
+
+    @Test
+    fun `should deny a shell command that names the configuration folder under XDG_CONFIG_HOME written out`() {
+        // Arrange
+        sandbox.environment(name = "XDG_CONFIG_HOME", value = "${sandbox.root}/xdg")
+        val payload = bashPayload(command = "rm ${sandbox.root}/xdg/claude-gh-admission-hook/config.json")
+
+        // Act
+        val outcome = sandbox.hook(payload = payload)
+
+        // Assert
+        assertEquals("deny", outcome.decision)
+    }
 }

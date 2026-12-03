@@ -52,16 +52,57 @@ private fun checkEditedPath(absolute: String): Verdict? {
     }
 }
 
-fun checkNamedConfiguration(command: String): Verdict? =
-    if (CONFIGURATION_DIRECTORY_NAME in command) {
+private val NAME_CHARACTER = Regex("[A-Za-z0-9._-]")
+private const val WORD_BOUNDARIES = """;|&()<>="'"""
+private const val EXPANSION_CHARACTERS = "$`*?[{"
+private val FOLDERS_RELATIVE_TO_ELSEWHERE = listOf(".config", ".", "..")
+
+fun checkNamedConfiguration(command: String): Verdict? {
+    val configurationHome = configurationDirectory()?.substringBeforeLast('/')
+    val named =
+        Regex(Regex.escape(CONFIGURATION_DIRECTORY_NAME)).findAll(command).any {
+            mayPointAtConfiguration(
+                before = command.take(it.range.first),
+                after = command.getOrNull(it.range.last + 1),
+                configurationHome = configurationHome,
+            )
+        }
+    return if (named) {
         Verdict.Deny(
-            "This command names $CONFIGURATION_DIRECTORY_NAME, the folder that holds the configuration of this " +
-                "hook, so it could change that configuration, and a shell command that could is denied. To change " +
-                "the configuration, edit it with a file editing tool such as Edit, which goes as the user has chosen.",
+            "This command names $CONFIGURATION_DIRECTORY_NAME where it could be the folder that holds the " +
+                "configuration of this hook, so it could change that configuration, and a shell command that could " +
+                "is denied. To change the configuration, edit it with a file editing tool such as Edit, which goes " +
+                "as the user has chosen.",
         )
     } else {
         null
     }
+}
+
+private fun mayPointAtConfiguration(
+    before: String,
+    after: Char?,
+    configurationHome: String?,
+): Boolean {
+    val previous = before.lastOrNull()
+    return when {
+        after != null && NAME_CHARACTER.matches(after.toString()) -> false
+        previous == null -> true
+        previous == '/' -> mayBeConfigurationHome(parent = before.dropLast(1), configurationHome = configurationHome)
+        else -> !NAME_CHARACTER.matches(previous.toString())
+    }
+}
+
+private fun mayBeConfigurationHome(
+    parent: String,
+    configurationHome: String?,
+): Boolean {
+    val trimmed = parent.trimEnd('"', '\'')
+    val folder = trimmed.substringAfterLast('/').takeLastWhile { !it.isWhitespace() && it !in WORD_BOUNDARIES }
+    return folder in FOLDERS_RELATIVE_TO_ELSEWHERE ||
+        folder.any { it in EXPANSION_CHARACTERS } ||
+        (configurationHome != null && trimmed.endsWith(configurationHome))
+}
 
 private fun canonical(path: String): String {
     val components = path.split('/').filter { it.isNotEmpty() && it != "." }
