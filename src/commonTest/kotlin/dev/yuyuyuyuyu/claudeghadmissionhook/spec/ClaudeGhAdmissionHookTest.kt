@@ -12,6 +12,24 @@ class ClaudeGhAdmissionHookTest {
     fun cleanUp() = sandbox.close()
 
     @Test
+    fun `should deny a write to GitHub when the user has enabled none`() {
+        // Arrange
+        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+
+        // Act
+        val outcome =
+            sandbox.hook(
+                payload =
+                    """{"tool_name":"Bash","tool_input":""" +
+                        """{"command":"git push -u origin refs/heads/feature/x"}}""",
+                directory = work,
+            )
+
+        // Assert
+        assertEquals("deny", outcome.decision)
+    }
+
+    @Test
     fun `should let a non-default branch be pushed when pushToNonDefaultBranch is allowed`() {
         // Arrange
         sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
