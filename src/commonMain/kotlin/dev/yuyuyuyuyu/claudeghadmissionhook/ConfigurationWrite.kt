@@ -1,0 +1,94 @@
+package dev.yuyuyuyuyu.claudeghadmissionhook
+
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.toKString
+import platform.posix.free
+import platform.posix.realpath
+
+val EDITED_PATH_FIELDS =
+    mapOf(
+        "Write" to "file_path",
+        "Edit" to "file_path",
+        "MultiEdit" to "file_path",
+        "NotebookEdit" to "notebook_path",
+    )
+
+fun checkEditedFile(
+    path: String,
+    directory: String?,
+): Verdict? =
+    when {
+        path.startsWith('/') -> {
+            checkEditedPath(absolute = path)
+        }
+
+        directory != null -> {
+            checkEditedPath(absolute = "$directory/$path")
+        }
+
+        else -> {
+            Verdict.Deny(
+                "`$path` is a relative path and no working directory came with it, so it cannot be shown to lie " +
+                    "outside the folder that holds the configuration of this hook. Give the path in full.",
+            )
+        }
+    }
+
+private fun checkEditedPath(absolute: String): Verdict? {
+    val folder = configurationDirectory()?.let(::canonical) ?: return null
+    val file = configurationPath()?.let(::canonical)
+    val edited = canonical(absolute)
+    val changesConfiguration = edited == folder || edited.startsWith("$folder/") || edited == file
+    return if (changesConfiguration) {
+        Verdict.Writes(
+            Write.WRITE_CONFIGURATION,
+            Verdict.Exempted(
+                Write.WRITE_CONFIGURATION,
+                "This would change the configuration of this hook, which decides what Claude may write to GitHub.",
+            ),
+        )
+    } else {
+        null
+    }
+}
+
+fun checkNamedConfiguration(command: String): Verdict? =
+    if (CONFIGURATION_DIRECTORY_NAME in command) {
+        Verdict.Deny(
+            "This command names $CONFIGURATION_DIRECTORY_NAME, the folder that holds the configuration of this " +
+                "hook, so it could change that configuration, and a shell command that could is denied. To change " +
+                "the configuration, edit it with a file editing tool such as Edit, which goes as the user has chosen.",
+        )
+    } else {
+        null
+    }
+
+private fun canonical(path: String): String {
+    val components = path.split('/').filter { it.isNotEmpty() && it != "." }
+    for (kept in components.size downTo 1) {
+        val real = realPath("/" + components.take(kept).joinToString("/")) ?: continue
+        return joined(base = real, rest = components.drop(kept))
+    }
+    return joined(base = "/", rest = components)
+}
+
+private fun joined(
+    base: String,
+    rest: List<String>,
+): String {
+    val parts = base.split('/').filter { it.isNotEmpty() }.toMutableList()
+    for (part in rest) {
+        if (part == "..") parts.removeLastOrNull() else parts += part
+    }
+    return "/" + parts.joinToString("/")
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun realPath(path: String): String? {
+    val resolved = realpath(path, null) ?: return null
+    return try {
+        resolved.toKString()
+    } finally {
+        free(resolved)
+    }
+}

@@ -3,7 +3,8 @@ package dev.yuyuyuyuyu.claudeghadmissionhook
 enum class Write(
     val setting: String,
     val action: String,
-    val exception: String,
+    val exception: String?,
+    val whenUnlisted: Rule = Rule.DENY,
 ) {
     PUSH_TO_NON_DEFAULT_BRANCH(
         setting = "pushToNonDefaultBranch",
@@ -43,5 +44,11 @@ enum class Write(
         exception =
             "editing a draft release, as in `gh release edit TAG -R HOST/OWNER/REPO --notes NOTES` where TAG is " +
                 "the tag the draft release was created with",
+    ),
+    WRITE_CONFIGURATION(
+        setting = "writeConfiguration",
+        action = "change the configuration of this hook",
+        exception = null,
+        whenUnlisted = Rule.ASK,
     ),
 }

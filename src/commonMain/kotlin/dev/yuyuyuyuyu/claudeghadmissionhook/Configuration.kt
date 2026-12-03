@@ -12,7 +12,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import platform.posix.getenv
 
-private const val DIRECTORY_NAME = "claude-gh-admission-hook"
+const val CONFIGURATION_DIRECTORY_NAME = "claude-gh-admission-hook"
 private const val FILE_NAME = "config.json"
 
 enum class Rule(
@@ -29,7 +29,7 @@ class Configuration(
     private val rules: Map<Write, Rule>,
     val problem: String? = null,
 ) {
-    fun ruleFor(write: Write) = rules[write] ?: Rule.DENY
+    fun ruleFor(write: Write) = rules[write] ?: write.whenUnlisted
 
     val enabled get() = Write.entries.filter { ruleFor(it) != Rule.DENY }
 }
@@ -49,10 +49,12 @@ fun loadConfiguration(): Configuration =
 @OptIn(ExperimentalForeignApi::class)
 private fun variable(name: String) = getenv(name)?.toKString()?.takeIf { it.isNotEmpty() }
 
-private fun configurationPath(): String? {
+fun configurationDirectory(): String? {
     val home = variable("XDG_CONFIG_HOME")?.takeIf { it.startsWith('/') } ?: variable("HOME")?.let { "$it/.config" }
-    return home?.let { "$it/$DIRECTORY_NAME/$FILE_NAME" }
+    return home?.let { "$it/$CONFIGURATION_DIRECTORY_NAME" }
 }
+
+fun configurationPath() = configurationDirectory()?.let { "$it/$FILE_NAME" }
 
 private fun readText(path: String): String? =
     try {

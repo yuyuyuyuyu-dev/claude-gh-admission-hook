@@ -127,13 +127,12 @@ class Decision(
 }
 
 private fun denialNote(configuration: Configuration): String {
-    val enabled = configuration.enabled
+    val enabled = configuration.enabled.mapNotNull { it.exception }
     val exceptions =
         if (enabled.isEmpty()) {
             ", and the user has enabled no exception."
         } else {
-            ", and the only exceptions are the ones the user has enabled: " +
-                enabled.joinToString("; ") { it.exception } + "."
+            ", and the only exceptions are the ones the user has enabled: " + enabled.joinToString("; ") + "."
         }
     val problem =
         configuration.problem?.let {

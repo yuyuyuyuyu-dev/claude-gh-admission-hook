@@ -137,6 +137,23 @@ class ClaudeGhAdmissionHookTest {
         // Assert
         assertEquals("ask", outcome.decision)
     }
+
+    @Test
+    fun `should ask before the configuration of this hook is edited when writeConfiguration is in no list`() {
+        // Arrange
+        sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
+
+        // Act
+        val outcome =
+            sandbox.hook(
+                payload =
+                    """{"tool_name":"Edit","tool_input":{"file_path":"${sandbox.root}/home/.config/""" +
+                        """claude-gh-admission-hook/config.json","old_string":"allow","new_string":"ask"}}""",
+            )
+
+        // Assert
+        assertEquals("ask", outcome.decision)
+    }
 }
 
 private const val REPOSITORY_ON_A_NON_DEFAULT_BRANCH = """

@@ -18,3 +18,14 @@ fun commandIn(
 ): String =
     Regex("""$introduction `([^`]*)`""").find(reason)?.groupValues?.get(1)
         ?: fail("No command follows \"$introduction\" in: $reason")
+
+fun editPayload(
+    tool: String,
+    field: String,
+    path: String,
+    directory: String? = null,
+) = buildJsonObject {
+    put("tool_name", JsonPrimitive(tool))
+    putJsonObject("tool_input") { put(field, JsonPrimitive(path)) }
+    put("cwd", JsonPrimitive(directory))
+}.toString()

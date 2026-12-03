@@ -42,16 +42,15 @@ private fun JsonElement.field(name: String) = (this as? JsonObject)?.get(name)
 private fun JsonElement.text() = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
 
 private fun verdicts(payload: JsonElement): List<Verdict>? {
-    val tool = checkTool(payload.field("tool_name")?.text().orEmpty())
-    val command =
-        payload
-            .field("tool_input")
-            ?.field("command")
-            ?.text()
-            .orEmpty()
+    val name = payload.field("tool_name")?.text().orEmpty()
+    val tool = checkTool(name)
+    val input = payload.field("tool_input")
+    val edited = EDITED_PATH_FIELDS[name]?.let { input?.field(it)?.text() }
+    val command = input?.field("command")?.text().orEmpty()
     return when {
         tool != null -> listOf(tool)
+        edited != null -> checkEditedFile(path = edited, directory = payload.field("cwd")?.text())?.let(::listOf)
         command.all { it.isUnicodeWhiteSpace() } -> null
-        else -> checkCommand(command, 0)
+        else -> checkNamedConfiguration(command = command)?.let(::listOf) ?: checkCommand(command, 0)
     }
 }
