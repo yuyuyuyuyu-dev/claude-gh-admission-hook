@@ -15,3 +15,24 @@ jobs:
     permissions:
       contents: read
     uses: yuyuyuyuyu-dev/repo-config/.github/workflows/kotlin-lint.yml@main
+
+  test:
+    name: Test (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, macos-latest]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up the JDK and Gradle
+        uses: yuyuyuyuyu-dev/repo-config/.github/actions/setup-jdk-and-gradle@main
+
+      - name: Run tests
+        run: ./gradlew allTests
