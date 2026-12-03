@@ -1,25 +1,14 @@
 package dev.yuyuyuyuyu.claudeghadmissionhook
 
 private const val ALIAS_DEPTH = 3
-private const val DENY_NOTE =
-    " GitHub access is read-only under this hook: every write is denied, and the only exceptions are " +
-        "pushing a non-default branch, creating a draft pull request in a repository the user owns, editing a " +
-        "draft pull request in a repository the user owns, creating a draft release and editing a draft " +
-        "release. Pushing a non-default branch is let through, because a " +
-        "pull request needs one, unless the push is forced, as after `git commit --amend`; a forced push and " +
-        "the other exceptions are put to the user for approval instead. As commands, they are " +
-        "$PUSH_COMMAND, " +
-        "`gh pr create -R HOST/OWNER/REPO --draft --title TITLE` where OWNER is the user, " +
-        "`gh pr edit NUMBER -R HOST/OWNER/REPO --body BODY` where OWNER is the user and NUMBER is an open " +
-        "draft pull request, " +
-        "`gh release create TAG --draft --title TITLE`, and " +
-        "`gh release edit TAG -R HOST/OWNER/REPO --notes NOTES` where TAG is the tag the draft release was " +
-        "created with. This is a permanent PreToolUse hook, not a transient failure: retrying the command, " +
-        "or rewording or wrapping it to do the same thing, will not change the answer. Running the command " +
-        "the way this reason says to, where it says so, is not such a rewording but what this hook asks " +
-        "for. Ask the user to run it themselves if the write is genuinely needed. If the command only reads " +
-        "and this denial looks like a fault in the hook, report that to the user instead of working around " +
-        "it."
+private const val READ_ONLY = " GitHub access is read-only under this hook: every write is denied"
+private const val PERMANENT =
+    " This is a permanent PreToolUse hook, not a transient failure: retrying the command, or rewording or " +
+        "wrapping it to do the same thing, will not change the answer. Running the command the way this reason " +
+        "says to, where it says so, is not such a rewording but what this hook asks for. Ask the user to run it " +
+        "themselves if the write is genuinely needed. If the command only reads and this denial looks like a fault " +
+        "in the hook, report that to the user instead of working around it."
+private const val APPROVAL = " The user has chosen to approve each write like this one."
 
 private class Denied(
     val reason: String,
@@ -28,6 +17,7 @@ private class Denied(
 
 class Decision(
     private val directory: String?,
+    private val configuration: Configuration,
 ) {
     private var unsettling: String? = null
     private var addingCommits: String? = null
@@ -40,11 +30,11 @@ class Decision(
             judgePushes()
             ask()
         } catch (denied: Denied) {
-            "deny" to denied.reason + DENY_NOTE
+            "deny" to denied.reason + denialNote(configuration)
         }
 
     private fun follow(verdicts: List<Verdict>) {
-        var aliases = file(verdicts)
+        var aliases = verdicts.flatMap { file(it) }
         var rounds = 0
         while (aliases.isNotEmpty()) {
             unsettling?.let { throw Denied(stale(it)) }
@@ -55,7 +45,7 @@ class Decision(
                         "would run cannot be determined.",
                 )
             }
-            aliases = file(aliases.flatMap { resolveOrDeny(it) }.flatMap { checkCommand(it, 0) })
+            aliases = aliases.flatMap { resolveOrDeny(it) }.flatMap { checkCommand(it, 0) }.flatMap { file(it) }
         }
     }
 
@@ -66,23 +56,44 @@ class Decision(
             throw Denied(unresolved.reason, unresolved)
         }
 
-    private fun file(verdicts: List<Verdict>): List<Alias> {
-        val aliases = mutableListOf<Alias>()
-        for (verdict in verdicts) {
-            when (verdict) {
-                is Verdict.Deny -> throw Denied(verdict.reason)
-                is Verdict.Unsettling -> unsettling = unsettling ?: verdict.what
-                is Verdict.AddsCommits -> addingCommits = addingCommits ?: verdict.what
-                is Verdict.PassIfPushLeavesTags -> pushes += verdict.push
-                is Verdict.PassIfNotAlias -> aliases += verdict.alias
-                else -> approvals += verdict
+    private fun file(verdict: Verdict): List<Alias> =
+        when (verdict) {
+            is Verdict.Deny -> {
+                throw Denied(verdict.reason)
+            }
+
+            is Verdict.Writes -> {
+                enable(verdict.write)
+                verdict.verdict?.let { file(it) }.orEmpty()
+            }
+
+            is Verdict.PassIfNotAlias -> {
+                listOf(verdict.alias)
+            }
+
+            else -> {
+                remember(verdict)
+                emptyList()
             }
         }
-        return aliases
+
+    private fun remember(verdict: Verdict) {
+        when (verdict) {
+            is Verdict.Unsettling -> unsettling = unsettling ?: verdict.what
+            is Verdict.AddsCommits -> addingCommits = addingCommits ?: verdict.what
+            is Verdict.PassIfPushLeavesTags -> pushes += verdict.push
+            else -> approvals += verdict
+        }
+    }
+
+    private fun enable(write: Write): Rule {
+        val rule = configuration.ruleFor(write)
+        if (rule == Rule.DENY) throw Denied("This command would ${write.action}, a write the user has not enabled.")
+        return rule
     }
 
     private fun judgePushes() {
-        val verdicts = blockedPushes()?.let { listOf(Verdict.Deny(it)) } ?: pushes.mapNotNull { judge(it, directory) }
+        val verdicts = blockedPushes()?.let { listOf(Verdict.Deny(it)) } ?: pushes.map { judge(it, directory) }
         verdicts.filterIsInstance<Verdict.Deny>().firstOrNull()?.let { throw Denied(it.reason) }
         approvals += verdicts
     }
@@ -99,11 +110,11 @@ class Decision(
         for (approval in approvals) {
             when (val settled = settle(approval)) {
                 is Verdict.Deny -> throw Denied(settled.reason)
-                is Verdict.Ask -> if (settled.reason !in reasons) reasons += settled.reason
+                is Verdict.Exempted -> if (enable(settled.write) == Rule.ASK) reasons += settled.reason
                 else -> Unit
             }
         }
-        return if (reasons.isEmpty()) null else "ask" to reasons.joinToString(" ")
+        return if (reasons.isEmpty()) null else "ask" to reasons.distinct().joinToString(" ") + APPROVAL
     }
 
     private fun settle(approval: Verdict) =
@@ -113,15 +124,32 @@ class Decision(
             is Verdict.AskIfDraftRelease -> judge(approval.release)
             else -> approval
         }
-
-    private fun stale(what: String) =
-        "`git push` and git commands that may be aliases are let through only after this hook has looked at " +
-            "the git configuration they would run under and the branch that is checked out, and this command " +
-            "also $what, so either could be another one by the time they run. Run the git command in a call of " +
-            "its own."
-
-    private fun unseen(what: String) =
-        "`git push` is let through only after this hook has looked at the commits it would send, and this " +
-            "command also $what, so those commits are not there yet when this hook looks. Run `git push` in a " +
-            "call of its own."
 }
+
+private fun denialNote(configuration: Configuration): String {
+    val enabled = configuration.enabled
+    val exceptions =
+        if (enabled.isEmpty()) {
+            ", and the user has enabled no exception."
+        } else {
+            ", and the only exceptions are the ones the user has enabled: " +
+                enabled.joinToString("; ") { it.exception } + "."
+        }
+    val problem =
+        configuration.problem?.let {
+            " The configuration of this hook could not be used, because $it, so every write is denied until " +
+                "the user fixes it. Tell the user."
+        }
+    return READ_ONLY + exceptions + problem.orEmpty() + PERMANENT
+}
+
+private fun stale(what: String) =
+    "`git push` and git commands that may be aliases are let through only after this hook has looked at " +
+        "the git configuration they would run under and the branch that is checked out, and this command " +
+        "also $what, so either could be another one by the time they run. Run the git command in a call of " +
+        "its own."
+
+private fun unseen(what: String) =
+    "`git push` is let through only after this hook has looked at the commits it would send, and this " +
+        "command also $what, so those commits are not there yet when this hook looks. Run `git push` in a " +
+        "call of its own."
