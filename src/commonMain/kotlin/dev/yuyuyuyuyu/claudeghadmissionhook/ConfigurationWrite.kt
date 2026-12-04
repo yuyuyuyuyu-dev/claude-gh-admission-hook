@@ -38,7 +38,10 @@ private fun checkEditedPath(absolute: String): Verdict? {
     val folder = configurationDirectory()?.let(::canonical) ?: return null
     val file = configurationPath()?.let(::canonical)
     val edited = canonical(absolute)
-    val changesConfiguration = edited == folder || edited.startsWith("$folder/") || edited == file
+    val changesConfiguration =
+        edited.equals(folder, ignoreCase = true) ||
+            edited.startsWith("$folder/", ignoreCase = true) ||
+            edited.equals(file, ignoreCase = true)
     return if (changesConfiguration) {
         Verdict.Writes(
             Write.WRITE_CONFIGURATION,
@@ -60,7 +63,7 @@ private val FOLDERS_RELATIVE_TO_ELSEWHERE = listOf(".config", ".", "..")
 fun checkNamedConfiguration(command: String): Verdict? {
     val configurationHome = configurationDirectory()?.substringBeforeLast('/')
     val named =
-        Regex(Regex.escape(CONFIGURATION_DIRECTORY_NAME)).findAll(command).any {
+        Regex(Regex.escape(CONFIGURATION_DIRECTORY_NAME), RegexOption.IGNORE_CASE).findAll(command).any {
             mayPointAtConfiguration(
                 before = command.take(it.range.first),
                 after = command.getOrNull(it.range.last + 1),
@@ -99,9 +102,9 @@ private fun mayBeConfigurationHome(
 ): Boolean {
     val trimmed = parent.trimEnd('"', '\'')
     val folder = trimmed.substringAfterLast('/').takeLastWhile { !it.isWhitespace() && it !in WORD_BOUNDARIES }
-    return folder in FOLDERS_RELATIVE_TO_ELSEWHERE ||
+    return FOLDERS_RELATIVE_TO_ELSEWHERE.any { it.equals(folder, ignoreCase = true) } ||
         folder.any { it in EXPANSION_CHARACTERS } ||
-        (configurationHome != null && trimmed.endsWith(configurationHome))
+        (configurationHome != null && trimmed.endsWith(configurationHome, ignoreCase = true))
 }
 
 private fun canonical(path: String): String {

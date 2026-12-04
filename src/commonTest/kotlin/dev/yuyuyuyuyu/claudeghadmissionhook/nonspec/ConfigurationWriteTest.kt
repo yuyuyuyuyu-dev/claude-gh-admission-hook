@@ -335,4 +335,33 @@ class ConfigurationWriteTest {
         // Assert
         assertEquals("deny", outcome.decision)
     }
+
+    @Test
+    fun `should ask before a configuration folder is created under another letter case`() {
+        // Arrange
+        val payload =
+            editPayload(
+                tool = "Write",
+                field = "file_path",
+                path = "${sandbox.root}/home/.Config/CLAUDE-GH-ADMISSION-HOOK/config.json",
+            )
+
+        // Act
+        val outcome = sandbox.hook(payload = payload)
+
+        // Assert
+        assertEquals("ask", outcome.decision)
+    }
+
+    @Test
+    fun `should deny a shell command that names the configuration folder under another letter case`() {
+        // Arrange
+        val payload = bashPayload(command = "cat > ~/.Config/CLAUDE-GH-ADMISSION-HOOK/config.json")
+
+        // Act
+        val outcome = sandbox.hook(payload = payload)
+
+        // Assert
+        assertEquals("deny", outcome.decision)
+    }
 }
