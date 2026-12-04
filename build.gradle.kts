@@ -36,6 +36,8 @@ kotlin {
 }
 
 tasks.withType<KotlinNativeTest>().configureEach {
+    reports.junitXml.required = true
+    reports.junitXml.outputLocation = layout.buildDirectory.dir("test-results/$name")
     testLogging {
         events(TestLogEvent.FAILED)
         exceptionFormat = TestExceptionFormat.FULL
