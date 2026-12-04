@@ -28,28 +28,34 @@ class Push(
 fun checkPush(
     globals: List<Token>,
     rest: List<Token>,
-): Verdict =
-    checkPushedTags(rest)
-        ?: checkPushedBranches(rest)
-        ?: checkPushedWords(rest)
-        ?: refspecs(rest).find { !reachesABranch(it) }?.let { refspec ->
+): Verdict {
+    val forced = forces(rest) || refspecs(rest).any { it.startsWith('+') }
+    val write = if (forced) Write.FORCE_PUSH_TO_NON_DEFAULT_BRANCH else Write.PUSH_TO_NON_DEFAULT_BRANCH
+    val verdict =
+        checkPushedTags(rest)
+            ?: checkPushedBranches(rest)
+            ?: checkPushedWords(rest)
+            ?: refspecs(rest).find { !reachesABranch(it) }?.let { refspec ->
+                Verdict.Deny(
+                    "`git push` names $refspec, and a bare name reaches a tag when a tag has that name, so it " +
+                        "cannot be shown that no tag is sent to the remote. Name the branch in full, as in " +
+                        "$PUSH_COMMAND.",
+                )
+            } ?: globals.find { !literal(it) }?.let { token ->
             Verdict.Deny(
-                "`git push` names $refspec, and a bare name reaches a tag when a tag has that name, so it cannot be " +
-                    "shown that no tag is sent to the remote. Name the branch in full, as in $PUSH_COMMAND.",
+                "${shown(token)} comes ahead of `git push` and out of a shell expansion, so the git configuration " +
+                    "the push would run under cannot be looked up. Write it out literally.",
             )
-        } ?: globals.find { !literal(it) }?.let { token ->
-        Verdict.Deny(
-            "${shown(token)} comes ahead of `git push` and out of a shell expansion, so the git configuration " +
-                "the push would run under cannot be looked up. Write it out literally.",
+        } ?: Verdict.PassIfPushLeavesTags(
+            Push(
+                globals.map { it.value },
+                remote = words(rest).firstOrNull(),
+                refspecs = refspecs(rest),
+                forced = forced,
+            ),
         )
-    } ?: Verdict.PassIfPushLeavesTags(
-        Push(
-            globals.map { it.value },
-            remote = words(rest).firstOrNull(),
-            refspecs = refspecs(rest),
-            forced = forces(rest) || refspecs(rest).any { it.startsWith('+') },
-        ),
-    )
+    return Verdict.Writes(write, verdict)
+}
 
 private fun checkPushedTags(rest: List<Token>): Verdict? {
     val found = matched(flagNames(rest), PUSH_TAG_FLAGS)
@@ -115,7 +121,7 @@ private fun reachesABranch(given: String): Boolean {
 fun judge(
     push: Push,
     directory: String?,
-): Verdict? {
+): Verdict {
     val found =
         try {
             settings(push.globals, PUSH_SETTINGS, directory)
@@ -132,7 +138,11 @@ fun judge(
         ?: checkDestination(push, settings, directory)
         ?: checkSentCommits(push, settings, directory)
         ?: verdicts.firstOrNull()
-        ?: if (push.forced) forcedPush("`git push` would be forced") else null
+        ?: if (push.forced) {
+            forcedPush("`git push` would be forced")
+        } else {
+            Verdict.Exempted(Write.PUSH_TO_NON_DEFAULT_BRANCH, "`git push` would push a non-default branch.")
+        }
 }
 
 private fun judgeSetting(

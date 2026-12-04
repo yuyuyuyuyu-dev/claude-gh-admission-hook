@@ -5,7 +5,13 @@ sealed interface Verdict {
         val reason: String,
     ) : Verdict
 
-    class Ask(
+    class Writes(
+        val write: Write,
+        val verdict: Verdict?,
+    ) : Verdict
+
+    class Exempted(
+        val write: Write,
         val reason: String,
     ) : Verdict
 
@@ -37,3 +43,17 @@ sealed interface Verdict {
         val what: String,
     ) : Verdict
 }
+
+fun denies(verdict: Verdict?): Boolean =
+    when (verdict) {
+        is Verdict.Deny -> true
+        is Verdict.Writes -> denies(verdict.verdict)
+        else -> false
+    }
+
+fun Verdict.withDenial(reason: String): Verdict =
+    when (this) {
+        is Verdict.Deny -> Verdict.Deny(reason)
+        is Verdict.Writes -> Verdict.Writes(write, verdict?.withDenial(reason))
+        else -> this
+    }

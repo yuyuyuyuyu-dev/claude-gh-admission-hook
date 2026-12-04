@@ -87,13 +87,9 @@ private fun checkUntokenized(text: String) =
 private fun checkUncommented(script: Script): List<Verdict> {
     val words = if ('#' in script.text) tokenize(script.text, comments = false) else null
     return words?.let { checkWords(it, script) }.orEmpty().map { verdict ->
-        if (verdict is Verdict.Deny) {
-            Verdict.Deny(
-                "This command has a # in it, and when the text after the # is read as arguments rather " +
-                    "than as a comment, the command is one this hook denies. Run it without the comment.",
-            )
-        } else {
-            verdict
-        }
+        verdict.withDenial(
+            "This command has a # in it, and when the text after the # is read as arguments rather than as a " +
+                "comment, the command is one this hook denies. Run it without the comment.",
+        )
     }
 }

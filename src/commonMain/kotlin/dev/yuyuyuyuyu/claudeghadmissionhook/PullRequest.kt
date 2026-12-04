@@ -13,9 +13,9 @@ class PullRequest(
 
 fun judge(newPullRequest: NewPullRequest): Verdict {
     val repository = newPullRequest.repository
-    return judgeOwnership(repository, "gh pr create") ?: Verdict.Ask(
-        "`gh pr create` would open a draft pull request in $repository, a repository the user owns. That is one " +
-            "of the few writes this hook allows, so it needs the user to approve it rather than being denied.",
+    return judgeOwnership(repository, "gh pr create") ?: Verdict.Exempted(
+        Write.CREATE_DRAFT_PULL_REQUEST,
+        "`gh pr create` would open a draft pull request in $repository, a repository the user owns.",
     )
 }
 
@@ -33,10 +33,9 @@ fun judge(pullRequest: PullRequest): Verdict {
             )
         }
     return if (state == null) {
-        judgeOwnership(repository, "gh pr edit") ?: Verdict.Ask(
-            "Pull request $number in $repository is an open draft, in a repository the user owns. Editing a " +
-                "draft pull request is one of the few writes this hook allows, so it needs the user to approve " +
-                "it rather than being denied.",
+        judgeOwnership(repository, "gh pr edit") ?: Verdict.Exempted(
+            Write.EDIT_DRAFT_PULL_REQUEST,
+            "Pull request $number in $repository is an open draft, in a repository the user owns.",
         )
     } else {
         Verdict.Deny(

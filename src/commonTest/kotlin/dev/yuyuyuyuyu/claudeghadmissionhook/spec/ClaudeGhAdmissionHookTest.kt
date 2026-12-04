@@ -1,0 +1,187 @@
+package dev.yuyuyuyuyu.claudeghadmissionhook.spec
+
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class ClaudeGhAdmissionHookTest {
+    private val sandbox = Sandbox()
+
+    @AfterTest
+    fun cleanUp() = sandbox.close()
+
+    @Test
+    fun `should deny a write to GitHub when the user has enabled none`() {
+        // Arrange
+        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+
+        // Act
+        val outcome =
+            sandbox.hook(
+                payload =
+                    """{"tool_name":"Bash","tool_input":""" +
+                        """{"command":"git push -u origin refs/heads/feature/x"}}""",
+                directory = work,
+            )
+
+        // Assert
+        assertEquals("deny", outcome.decision)
+    }
+
+    @Test
+    fun `should let a non-default branch be pushed when pushToNonDefaultBranch is allowed`() {
+        // Arrange
+        sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
+        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+
+        // Act
+        val outcome =
+            sandbox.hook(
+                payload =
+                    """{"tool_name":"Bash","tool_input":""" +
+                        """{"command":"git push -u origin refs/heads/feature/x"}}""",
+                directory = work,
+            )
+
+        // Assert
+        assertNull(outcome.decision)
+    }
+
+    @Test
+    fun `should ask before a forced push when forcePushToNonDefaultBranch is set to ask`() {
+        // Arrange
+        sandbox.configure(configuration = """{"ask": ["forcePushToNonDefaultBranch"]}""")
+        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+
+        // Act
+        val outcome =
+            sandbox.hook(
+                payload =
+                    """{"tool_name":"Bash","tool_input":""" +
+                        """{"command":"git push --force-with-lease -u origin refs/heads/feature/x"}}""",
+                directory = work,
+            )
+
+        // Assert
+        assertEquals("ask", outcome.decision)
+    }
+
+    @Test
+    fun `should ask before a draft pull request is created when createDraftPullRequest is set to ask`() {
+        // Arrange
+        sandbox.configure(configuration = """{"ask": ["createDraftPullRequest"]}""")
+        sandbox.gitHub(standIn = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
+
+        // Act
+        val outcome =
+            sandbox.hook(
+                payload =
+                    """{"tool_name":"Bash","tool_input":""" +
+                        """{"command":"gh pr create -R github.com/owner/repo --draft --title x --body y"}}""",
+            )
+
+        // Assert
+        assertEquals("ask", outcome.decision)
+    }
+
+    @Test
+    fun `should ask before a draft pull request is edited when editDraftPullRequest is set to ask`() {
+        // Arrange
+        sandbox.configure(configuration = """{"ask": ["editDraftPullRequest"]}""")
+        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+
+        // Act
+        val outcome =
+            sandbox.hook(
+                payload =
+                    """{"tool_name":"Bash","tool_input":""" +
+                        """{"command":"gh pr edit 5 -R github.com/owner/repo --body z"}}""",
+            )
+
+        // Assert
+        assertEquals("ask", outcome.decision)
+    }
+
+    @Test
+    fun `should ask before a draft release is created when createDraftRelease is set to ask`() {
+        // Arrange
+        sandbox.configure(configuration = """{"ask": ["createDraftRelease"]}""")
+
+        // Act
+        val outcome =
+            sandbox.hook(
+                payload =
+                    """{"tool_name":"Bash","tool_input":""" +
+                        """{"command":"gh release create v1.0.0 --draft --title x --notes y"}}""",
+            )
+
+        // Assert
+        assertEquals("ask", outcome.decision)
+    }
+
+    @Test
+    fun `should ask before a draft release is edited when editDraftRelease is set to ask`() {
+        // Arrange
+        sandbox.configure(configuration = """{"ask": ["editDraftRelease"]}""")
+        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_RELEASE)
+
+        // Act
+        val outcome =
+            sandbox.hook(
+                payload =
+                    """{"tool_name":"Bash","tool_input":""" +
+                        """{"command":"gh release edit v1.0.0 -R github.com/owner/repo --notes x"}}""",
+            )
+
+        // Assert
+        assertEquals("ask", outcome.decision)
+    }
+
+    @Test
+    fun `should ask before the configuration of this hook is edited when writeConfiguration is in no list`() {
+        // Arrange
+        sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
+
+        // Act
+        val outcome =
+            sandbox.hook(
+                payload =
+                    """{"tool_name":"Edit","tool_input":{"file_path":"${sandbox.root}/home/.config/""" +
+                        """claude-gh-admission-hook/config.json","old_string":"allow","new_string":"ask"}}""",
+            )
+
+        // Assert
+        assertEquals("ask", outcome.decision)
+    }
+}
+
+private const val REPOSITORY_ON_A_NON_DEFAULT_BRANCH = """
+git init --quiet --initial-branch=main work
+git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
+git clone --quiet --bare work remote.git
+cd work
+git remote add origin ../remote.git
+git switch --quiet -c feature/x
+echo a > a
+git add a
+git -c user.name=x -c user.email=x@example.com commit --quiet -m a
+"""
+
+private const val GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY = """#!/bin/sh
+echo "owner owner"
+"""
+
+private const val GITHUB_WITH_A_DRAFT_PULL_REQUEST = """#!/bin/sh
+case "${'$'}1" in
+  pr) echo "OPEN true" ;;
+  *) echo "owner owner" ;;
+esac
+"""
+
+private const val GITHUB_WITH_A_DRAFT_RELEASE = """#!/bin/sh
+case "${'$'}1" in
+  release) echo true ;;
+  api) echo "HTTP/2.0 404 Not Found" ;;
+esac
+"""
