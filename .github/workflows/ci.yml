@@ -34,25 +34,5 @@ jobs:
       - name: Set up the JDK and Gradle
         uses: yuyuyuyuyu-dev/repo-config/.github/actions/setup-jdk-and-gradle@main
 
-      - name: Run tests
-        run: ./gradlew allTests
-
-      - name: Make sure at least one test ran and every test passed
-        shell: python3 {0}
-        run: |
-          import glob
-          import sys
-          import xml.etree.ElementTree as ElementTree
-
-          suites = [ElementTree.parse(path).getroot() for path in glob.glob("build/test-results/*/*.xml")]
-
-
-          def total(attribute):
-              return sum(int(suite.get(attribute, "0")) for suite in suites)
-
-
-          ran = total("tests") - total("skipped")
-          failed = total("failures") + total("errors")
-          print(f"{ran} tests ran and {failed} of them failed.")
-          if ran < 1 or failed > 0:
-              sys.exit(1)
+      - name: Run tests and make sure at least one ran and all passed
+        run: ./gradlew checkTestsRanAndPassed
