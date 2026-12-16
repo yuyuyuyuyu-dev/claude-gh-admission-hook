@@ -28,33 +28,16 @@ class ClaudeGhAdmissionHookTest {
     }
 
     @Test
-    fun `should read the configuration from XDG_CONFIG_HOME when it is set`() {
+    fun `should read the configuration from XDG_CONFIG_HOME and fall back to the config folder in HOME`() {
         // Arrange
-        sandbox.environment(name = "XDG_CONFIG_HOME", value = "${sandbox.root}/xdg")
+        val xdgConfigHome = "${sandbox.root}/xdg"
         sandbox.write(
-            path = "${sandbox.root}/xdg/claude-gh-admission-hook/config.json",
+            path = "$xdgConfigHome/claude-gh-admission-hook/config.json",
             text = """{"allow": ["pushToNonDefaultBranch"]}""",
         )
-        sandbox.configure(configuration = """{"ask": ["pushToNonDefaultBranch"]}""")
-        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
-        val input =
-            """{"cwd":"$work","tool_name":"Bash","tool_input":""" +
-                """{"command":"git push -u origin refs/heads/feature/x"}}"""
-
-        // Act
-        val output = respond(input = input.encodeToByteArray())
-
-        // Assert
-        assertNull(actual = output)
-    }
-
-    @Test
-    fun `should fall back to the config folder in HOME when XDG_CONFIG_HOME is not set`() {
-        // Arrange
-        sandbox.environment(name = "XDG_CONFIG_HOME", value = null)
         sandbox.write(
             path = "${sandbox.root}/home/.config/claude-gh-admission-hook/config.json",
-            text = """{"allow": ["pushToNonDefaultBranch"]}""",
+            text = """{"ask": ["pushToNonDefaultBranch"]}""",
         )
         val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
         val input =
@@ -62,10 +45,14 @@ class ClaudeGhAdmissionHookTest {
                 """{"command":"git push -u origin refs/heads/feature/x"}}"""
 
         // Act
-        val output = respond(input = input.encodeToByteArray())
+        sandbox.environment(name = "XDG_CONFIG_HOME", value = xdgConfigHome)
+        val decisionWithXdgConfigHome = permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
+        sandbox.environment(name = "XDG_CONFIG_HOME", value = null)
+        val decisionWithoutXdgConfigHome = permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
 
         // Assert
-        assertNull(actual = output)
+        assertNull(actual = decisionWithXdgConfigHome)
+        assertEquals(expected = "ask", actual = decisionWithoutXdgConfigHome)
     }
 
     @Test
