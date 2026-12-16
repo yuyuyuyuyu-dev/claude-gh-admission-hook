@@ -1,6 +1,8 @@
-package dev.yuyuyuyuyu.claudeghadmissionhook.spec
+package dev.yuyuyuyuyu.claudeghadmissionhook.spec.configuration
 
 import dev.yuyuyuyuyu.claudeghadmissionhook.respond
+import dev.yuyuyuyuyu.claudeghadmissionhook.spec.REPOSITORY_ON_A_NON_DEFAULT_BRANCH
+import dev.yuyuyuyuyu.claudeghadmissionhook.spec.Sandbox
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertNull
