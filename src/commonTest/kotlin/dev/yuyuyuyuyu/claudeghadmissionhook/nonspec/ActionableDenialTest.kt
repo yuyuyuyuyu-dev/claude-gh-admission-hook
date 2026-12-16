@@ -19,7 +19,7 @@ class ActionableDenialTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"curl -d x """ +
                         """https://api.github.com/repos/o/r"}}""",
@@ -27,8 +27,8 @@ class ActionableDenialTest {
 
         // Assert
         assertContains(
-            outcome.reason,
-            "Note that a body flag such as -d, -F or -T sets the method even when -X is absent.",
+            charSequence = outcome.reason,
+            other = "Note that a body flag such as -d, -F or -T sets the method even when -X is absent.",
         )
     }
 
@@ -38,14 +38,14 @@ class ActionableDenialTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr merge 5"}}""",
             )
 
         // Assert
         assertContains(
-            outcome.reason,
-            "Ask the user to run it themselves if the write is genuinely needed.",
+            charSequence = outcome.reason,
+            other = "Ask the user to run it themselves if the write is genuinely needed.",
         )
     }
 
@@ -55,15 +55,16 @@ class ActionableDenialTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr merge 5"}}""",
             )
 
         // Assert
         assertContains(
-            outcome.reason,
-            "This is a permanent PreToolUse hook, not a transient failure: retrying the command, or " +
-                "rewording or wrapping it to do the same thing, will not change the answer.",
+            charSequence = outcome.reason,
+            other =
+                "This is a permanent PreToolUse hook, not a transient failure: retrying the command, or " +
+                    "rewording or wrapping it to do the same thing, will not change the answer.",
         )
     }
 
@@ -73,15 +74,16 @@ class ActionableDenialTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr create --title x"}}""",
             )
 
         // Assert
         assertContains(
-            outcome.reason,
-            "Running the command the way this reason says to, where it says so, is not such a rewording but " +
-                "what this hook asks for.",
+            charSequence = outcome.reason,
+            other =
+                "Running the command the way this reason says to, where it says so, is not such a rewording but " +
+                    "what this hook asks for.",
         )
     }
 
@@ -91,15 +93,16 @@ class ActionableDenialTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr create --title x"}}""",
             )
 
         // Assert
         assertContains(
-            outcome.reason,
-            "Only a draft pull request may be created: pass --draft, and leave marking it as ready to the " +
-                "user.",
+            charSequence = outcome.reason,
+            other =
+                "Only a draft pull request may be created: pass --draft, and leave marking it as ready to the " +
+                    "user.",
         )
     }
 
@@ -109,14 +112,14 @@ class ActionableDenialTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0"}}""",
             )
 
         // Assert
         assertContains(
-            outcome.reason,
-            "Only a draft release may be created: pass --draft, and leave publishing it to the user.",
+            charSequence = outcome.reason,
+            other = "Only a draft release may be created: pass --draft, and leave publishing it to the user.",
         )
     }
 
@@ -126,14 +129,14 @@ class ActionableDenialTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr edit --body z"}}""",
             )
 
         // Assert
         assertContains(
-            outcome.reason,
-            "Name the pull request by its number, as in `gh pr edit 123 -R github.com/OWNER/REPO`.",
+            charSequence = outcome.reason,
+            other = "Name the pull request by its number, as in `gh pr edit 123 -R github.com/OWNER/REPO`.",
         )
     }
 
@@ -143,15 +146,16 @@ class ActionableDenialTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr create --draft --title x"}}""",
             )
 
         // Assert
         assertContains(
-            outcome.reason,
-            "Left to itself, gh may pick another repository, such as the one a fork was made from. Name that " +
-                "repository in full: pass -R HOST/OWNER/REPO, for example -R github.com/OWNER/REPO.",
+            charSequence = outcome.reason,
+            other =
+                "Left to itself, gh may pick another repository, such as the one a fork was made from. Name that " +
+                    "repository in full: pass -R HOST/OWNER/REPO, for example -R github.com/OWNER/REPO.",
         )
     }
 
@@ -161,14 +165,14 @@ class ActionableDenialTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh release edit v1.0.0 --notes x"}}""",
             )
 
         // Assert
         assertContains(
-            outcome.reason,
-            "Name that repository in full: pass -R HOST/OWNER/REPO, for example -R github.com/OWNER/REPO.",
+            charSequence = outcome.reason,
+            other = "Name that repository in full: pass -R HOST/OWNER/REPO, for example -R github.com/OWNER/REPO.",
         )
     }
 
@@ -178,16 +182,17 @@ class ActionableDenialTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr merge 5 --body \"unbalanced"}}""",
             )
 
         // Assert
         assertContains(
-            outcome.reason,
-            "This command mentions gh, a git tag or the GitHub API, but it could not be tokenized -- an " +
-                "unbalanced quote is the usual cause -- so what it would run cannot be determined. It is denied " +
-                "rather than guessed at. Run the GitHub part as a command of its own.",
+            charSequence = outcome.reason,
+            other =
+                "This command mentions gh, a git tag or the GitHub API, but it could not be tokenized -- an " +
+                    "unbalanced quote is the usual cause -- so what it would run cannot be determined. It is denied " +
+                    "rather than guessed at. Run the GitHub part as a command of its own.",
         )
     }
 
@@ -197,11 +202,11 @@ class ActionableDenialTest {
         val payload = bashPayload(command = "gh pr merge 5")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("deny", outcome.decision)
-        assertTrue(outcome.reason.isNotEmpty())
+        assertEquals(expected = "deny", actual = outcome.decision)
+        assertTrue(actual = outcome.reason.isNotEmpty())
     }
 
     @Test
@@ -210,10 +215,10 @@ class ActionableDenialTest {
         val payload = bashPayload(command = "git status && gh pr merge 5")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertContains(outcome.reason, "gh pr merge")
+        assertContains(charSequence = outcome.reason, other = "gh pr merge")
     }
 
     @Test
@@ -222,10 +227,10 @@ class ActionableDenialTest {
         val payload = bashPayload(command = "git push --tags")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertContains(outcome.reason, "--tags")
+        assertContains(charSequence = outcome.reason, other = "--tags")
     }
 
     @Test
@@ -234,10 +239,10 @@ class ActionableDenialTest {
         val payload = bashPayload(command = "gh api -X DELETE /repos/o/r")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertContains(outcome.reason, "DELETE")
+        assertContains(charSequence = outcome.reason, other = "DELETE")
     }
 
     @Test
@@ -246,11 +251,11 @@ class ActionableDenialTest {
         val payload = bashPayload(command = "gh release create v1.0.0 --draft --title x")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("ask", outcome.decision)
-        assertTrue(outcome.reason.isNotEmpty())
+        assertEquals(expected = "ask", actual = outcome.decision)
+        assertTrue(actual = outcome.reason.isNotEmpty())
     }
 
     @Test
@@ -260,9 +265,9 @@ class ActionableDenialTest {
             bashPayload(command = """gh api -X POST /repos/o/r -f body="quoted"""")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 }

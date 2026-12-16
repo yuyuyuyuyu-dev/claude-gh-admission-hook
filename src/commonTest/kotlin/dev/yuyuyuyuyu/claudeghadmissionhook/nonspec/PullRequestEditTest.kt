@@ -19,14 +19,14 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr edit 5 -R github.com/owner/repo """ +
                         """--title x"}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -36,14 +36,14 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr edit 5 -R github.com/owner/repo """ +
                         """--body \"${'$'}(cat body.md)\""}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -53,14 +53,14 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"bash -c \"gh pr edit 5 -R """ +
                         """github.com/owner/repo --body z\""}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -70,14 +70,14 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh -R github.com/owner/repo pr edit 5 """ +
                         """--body z"}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -87,14 +87,14 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr edit 5 -R github.com/owner/repo """ +
                         """--title x 2>&1"}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -104,18 +104,19 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr edit 5 -R github.com/owner/repo """ +
                         """--body z"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "github.com/owner/repo is owned by owner, not by user, whom gh is signed in as on github.com. " +
-                "`gh pr edit` is only allowed in a repository the user owns.",
+            charSequence = outcome.reason,
+            other =
+                "github.com/owner/repo is owned by owner, not by user, whom gh is signed in as on github.com. " +
+                    "`gh pr edit` is only allowed in a repository the user owns.",
         )
     }
 
@@ -126,14 +127,14 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr edit 5 -R github.com/owner/repo """ +
                         """--body z"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -143,17 +144,17 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr edit 5 -R github.com/owner/repo """ +
                         """--body z"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "Pull request 5 in github.com/owner/repo is closed",
+            charSequence = outcome.reason,
+            other = "Pull request 5 in github.com/owner/repo is closed",
         )
     }
 
@@ -164,14 +165,14 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr edit 5 -R github.com/owner/repo """ +
                         """--body z"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -181,14 +182,14 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr edit -R github.com/owner/repo """ +
                         """--body z"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -198,12 +199,12 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr edit 5 --body z"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -213,12 +214,12 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr edit 5 -R owner/repo --body z"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -228,14 +229,14 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr edit 5 -R owner/repo --body x"}}""",
             )
 
         // Assert
         assertContains(
-            outcome.reason,
-            "If the repository is on github.com, that is -R github.com/owner/repo.",
+            charSequence = outcome.reason,
+            other = "If the repository is on github.com, that is -R github.com/owner/repo.",
         )
     }
 
@@ -246,14 +247,14 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr --subject edit merge 5 -R """ +
                         """github.com/owner/repo"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -263,14 +264,14 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr edit 5 -R github.com/owner/repo """ +
                         """--title x # --body y"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -280,14 +281,14 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr edit 5 -R github.com/owner/repo """ +
                         """--title x ${'$'}EXTRA"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -297,14 +298,14 @@ class PullRequestEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr edit 5 -R github.com/owner/repo """ +
                         """--some-future-flag x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -315,14 +316,15 @@ class PullRequestEditTest {
             bashPayload(command = "gh pr edit 999999999 -R github.com/owner/repo --body z")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "whether 999999999 in github.com/owner/repo is one could not be found out: `gh pr view` failed " +
-                "(GraphQL: Could not resolve to a PullRequest.)",
+            charSequence = outcome.reason,
+            other =
+                "whether 999999999 in github.com/owner/repo is one could not be found out: `gh pr view` failed " +
+                    "(GraphQL: Could not resolve to a PullRequest.)",
         )
     }
 
@@ -331,17 +333,17 @@ class PullRequestEditTest {
         // Arrange
         sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
         val denial =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     bashPayload(command = "gh pr edit https://github.com/owner/repo/pull/5 --body x"),
             )
         val command = commandIn(reason = denial.reason, introduction = "Here that is")
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "$command --body x"))
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "$command --body x"))
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -349,16 +351,16 @@ class PullRequestEditTest {
         // Arrange
         sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
         val denial =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     bashPayload(command = """gh pr edit "#5" -R github.com/owner/repo --body x"""),
             )
         val command = commandIn(reason = denial.reason, introduction = "Here that is")
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "$command --body x"))
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "$command --body x"))
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 }

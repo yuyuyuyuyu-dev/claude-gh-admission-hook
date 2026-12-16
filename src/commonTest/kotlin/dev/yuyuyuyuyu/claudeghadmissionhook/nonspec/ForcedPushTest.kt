@@ -31,13 +31,13 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push --force origin HEAD"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -58,13 +58,13 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push -f origin HEAD"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -85,13 +85,13 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push -uf origin HEAD"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -112,13 +112,13 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push --forc origin HEAD"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -139,7 +139,7 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git push --force-with-lease origin """ +
                         """HEAD"}}""",
@@ -147,7 +147,7 @@ git switch --quiet -c feature/x
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -168,7 +168,7 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git push """ +
                         """--force-with-lease=feature/x:abc123 origin HEAD"}}""",
@@ -176,7 +176,7 @@ git switch --quiet -c feature/x
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -197,13 +197,13 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin +HEAD"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -225,13 +225,13 @@ git config remote.origin.push '+refs/heads/feature/x:refs/heads/feature/x'
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -252,16 +252,17 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push --force origin HEAD"}}""",
                 directory = work,
             )
 
         // Assert
         assertContains(
-            outcome.reason,
-            "`git push` would be forced, so it can replace commits that are already on the remote branch, as " +
-                "a push after `git commit --amend` does.",
+            charSequence = outcome.reason,
+            other =
+                "`git push` would be forced, so it can replace commits that are already on the remote branch, as " +
+                    "a push after `git commit --amend` does.",
         )
     }
 
@@ -271,12 +272,12 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push --force --tags"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -297,12 +298,12 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push -ofast origin HEAD"}}""",
                 directory = work,
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 }

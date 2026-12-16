@@ -17,7 +17,7 @@ fun commandIn(
     introduction: String,
 ): String =
     Regex("""$introduction `([^`]*)`""").find(reason)?.groupValues?.get(1)
-        ?: fail("No command follows \"$introduction\" in: $reason")
+        ?: fail(message = "No command follows \"$introduction\" in: $reason")
 
 fun editPayload(
     tool: String,

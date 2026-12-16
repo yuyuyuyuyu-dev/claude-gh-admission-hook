@@ -19,14 +19,14 @@ class ReleaseEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"bash -c \"gh release edit v1.0.0 -R """ +
                         """github.com/owner/repo --notes x\""}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -36,14 +36,14 @@ class ReleaseEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh -R github.com/owner/repo release """ +
                         """edit v1.0.0 --title x"}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -53,14 +53,14 @@ class ReleaseEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release edit v1.0.0 -R """ +
                         """github.com/owner/repo --notes x 2>&1"}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -70,14 +70,14 @@ class ReleaseEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release edit """ +
                         """untagged-0123456789abcdef0123 -R github.com/owner/repo --notes x"}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -87,17 +87,17 @@ class ReleaseEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release edit v1.0.0 -R """ +
                         """github.com/owner/repo --notes x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "Release v1.0.0 in github.com/owner/repo is published",
+            charSequence = outcome.reason,
+            other = "Release v1.0.0 in github.com/owner/repo is published",
         )
     }
 
@@ -108,14 +108,14 @@ class ReleaseEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release edit v1.0.0 -R """ +
                         """github.com/owner/repo --notes x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -125,7 +125,7 @@ class ReleaseEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release edit v1.0.0 -R """ +
                         """github.com/owner/repo --notes x"}}""",
@@ -133,9 +133,10 @@ class ReleaseEditTest {
 
         // Assert
         assertContains(
-            outcome.reason,
-            "To edit that draft, name it that way: here that is `gh release edit " +
-                "untagged-0123456789abcdef0123 -R github.com/owner/repo`, with the other arguments as they are.",
+            charSequence = outcome.reason,
+            other =
+                "To edit that draft, name it that way: here that is `gh release edit " +
+                    "untagged-0123456789abcdef0123 -R github.com/owner/repo`, with the other arguments as they are.",
         )
     }
 
@@ -146,14 +147,14 @@ class ReleaseEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release edit v1.0.0 -R """ +
                         """github.com/owner/repo --notes x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -163,14 +164,14 @@ class ReleaseEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release edit v1.0.0 -R """ +
                         """github.com/owner/repo --draft=false"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -180,12 +181,12 @@ class ReleaseEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh release edit v1.0.0 --notes x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -195,14 +196,14 @@ class ReleaseEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release edit v1.0.0 -R owner/repo """ +
                         """--notes x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -212,7 +213,7 @@ class ReleaseEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release edit v1.0.0 -R """ +
                         """https://github.com/owner/repo.git --notes x"}}""",
@@ -220,8 +221,8 @@ class ReleaseEditTest {
 
         // Assert
         assertContains(
-            outcome.reason,
-            "Here that is -R github.com/owner/repo.",
+            charSequence = outcome.reason,
+            other = "Here that is -R github.com/owner/repo.",
         )
     }
 
@@ -232,14 +233,14 @@ class ReleaseEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release edit \"${'$'}TAG\" -R """ +
                         """github.com/owner/repo --notes x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -249,14 +250,14 @@ class ReleaseEditTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release edit v1.0.0 -R """ +
                         """github.com/owner/repo --some-future-flag x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -264,17 +265,17 @@ class ReleaseEditTest {
         // Arrange
         sandbox.gitHub(standIn = GITHUB_WITH_A_PUBLISHED_RELEASE_AND_A_DRAFT_UNDER_ITS_TAG)
         val denial =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     bashPayload(command = "gh release edit v1.0.0 -R github.com/owner/repo --notes x"),
             )
         val command = commandIn(reason = denial.reason, introduction = "here that is")
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "$command --notes x"))
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "$command --notes x"))
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -285,14 +286,15 @@ class ReleaseEditTest {
             bashPayload(command = "gh release edit no-such-release -R github.com/owner/repo --notes x")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "whether no-such-release in github.com/owner/repo is one could not be found out: `gh release view` " +
-                "failed (release not found)",
+            charSequence = outcome.reason,
+            other =
+                "whether no-such-release in github.com/owner/repo is one could not be found out: `gh release view` " +
+                    "failed (release not found)",
         )
     }
 
@@ -301,16 +303,16 @@ class ReleaseEditTest {
         // Arrange
         sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_AND_A_PUBLISHED_RELEASE_UNDER_ONE_TAG)
         val denial =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     bashPayload(command = "gh release edit v1.0.0 -R github.com/owner/repo --notes x"),
             )
         val command = commandIn(reason = denial.reason, introduction = "here that is")
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "$command --notes x"))
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "$command --notes x"))
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 }

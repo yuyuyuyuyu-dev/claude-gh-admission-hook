@@ -18,17 +18,18 @@ class FedCommandWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"echo merge 5 | xargs gh pr"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "This gh command is run through xargs or parallel, which adds arguments that this hook cannot " +
-                "see, and they could turn it into a write. Give gh all of its arguments on the command line " +
-                "itself.",
+            charSequence = outcome.reason,
+            other =
+                "This gh command is run through xargs or parallel, which adds arguments that this hook cannot " +
+                    "see, and they could turn it into a write. Give gh all of its arguments on the command line " +
+                    "itself.",
         )
     }
 
@@ -38,19 +39,20 @@ class FedCommandWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"echo -X DELETE | xargs gh api """ +
                         """repos/o/r/git/refs/heads/x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "This gh command is run through xargs or parallel, which adds arguments that this hook cannot " +
-                "see, and they could turn it into a write. Give gh all of its arguments on the command line " +
-                "itself.",
+            charSequence = outcome.reason,
+            other =
+                "This gh command is run through xargs or parallel, which adds arguments that this hook cannot " +
+                    "see, and they could turn it into a write. Give gh all of its arguments on the command line " +
+                    "itself.",
         )
     }
 
@@ -60,17 +62,18 @@ class FedCommandWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"echo merge 5 | parallel gh pr"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "This gh command is run through xargs or parallel, which adds arguments that this hook cannot " +
-                "see, and they could turn it into a write. Give gh all of its arguments on the command line " +
-                "itself.",
+            charSequence = outcome.reason,
+            other =
+                "This gh command is run through xargs or parallel, which adds arguments that this hook cannot " +
+                    "see, and they could turn it into a write. Give gh all of its arguments on the command line " +
+                    "itself.",
         )
     }
 
@@ -80,17 +83,18 @@ class FedCommandWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"echo pr merge 5 | xargs gh"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "This gh command is run through xargs or parallel, which adds arguments that this hook cannot " +
-                "see, and they could turn it into a write. Give gh all of its arguments on the command line " +
-                "itself.",
+            charSequence = outcome.reason,
+            other =
+                "This gh command is run through xargs or parallel, which adds arguments that this hook cannot " +
+                    "see, and they could turn it into a write. Give gh all of its arguments on the command line " +
+                    "itself.",
         )
     }
 
@@ -100,17 +104,18 @@ class FedCommandWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"echo --tags | xargs git push origin"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "This git command is run through xargs or parallel, which adds arguments that this hook cannot " +
-                "see, and they could turn it into a write. Give git all of its arguments on the command line " +
-                "itself.",
+            charSequence = outcome.reason,
+            other =
+                "This git command is run through xargs or parallel, which adds arguments that this hook cannot " +
+                    "see, and they could turn it into a write. Give git all of its arguments on the command line " +
+                    "itself.",
         )
     }
 
@@ -120,19 +125,20 @@ class FedCommandWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"echo -X DELETE | xargs curl -q """ +
                         """https://api.github.com/repos/o/r"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "This curl command is run through xargs or parallel, which adds arguments that this hook cannot " +
-                "see, and they could turn it into a write. Give curl all of its arguments on the command line " +
-                "itself.",
+            charSequence = outcome.reason,
+            other =
+                "This curl command is run through xargs or parallel, which adds arguments that this hook cannot " +
+                    "see, and they could turn it into a write. Give curl all of its arguments on the command line " +
+                    "itself.",
         )
     }
 }

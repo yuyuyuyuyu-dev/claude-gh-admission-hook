@@ -19,14 +19,14 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr create -R github.com/owner/repo """ +
                         """-d --title x"}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -36,14 +36,14 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr create -R github.com/owner/repo """ +
                         """--draft --title x --body \"${'$'}(cat body.md)\""}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -53,14 +53,14 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"bash -c \"gh pr create -R """ +
                         """github.com/owner/repo --draft --title x\""}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -70,14 +70,14 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh -R github.com/owner/repo pr create """ +
                         """--draft --title x"}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -87,14 +87,14 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr create -R github.com/owner/repo """ +
                         """--draft --title x 2>&1"}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -104,18 +104,19 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr create -R github.com/owner/repo """ +
                         """--draft --title x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "github.com/owner/repo is owned by owner, not by user, whom gh is signed in as on github.com. " +
-                "`gh pr create` is only allowed in a repository the user owns.",
+            charSequence = outcome.reason,
+            other =
+                "github.com/owner/repo is owned by owner, not by user, whom gh is signed in as on github.com. " +
+                    "`gh pr create` is only allowed in a repository the user owns.",
         )
     }
 
@@ -126,12 +127,12 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr create --draft --title x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -141,17 +142,17 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr create -R owner/repo --draft """ +
                         """--title x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "If the repository is on github.com, that is -R github.com/owner/repo.",
+            charSequence = outcome.reason,
+            other = "If the repository is on github.com, that is -R github.com/owner/repo.",
         )
     }
 
@@ -162,14 +163,14 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr create -R github.com/owner/repo """ +
                         """--draft --title x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -178,12 +179,12 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr create --draft=false --title x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -192,12 +193,12 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr create --title --draft"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -206,12 +207,12 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr create --title x # --draft"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -220,14 +221,14 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr create --draft --title x """ +
                         """${'$'}EXTRA"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -236,19 +237,20 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr create --draft --title x > """ +
                         """/dev/null --draft=false"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh pr create` would open a pull request that is ready for review, because --draft is not in " +
-                "effect. Only a draft pull request may be created: pass --draft, and leave marking it as ready " +
-                "to the user.",
+            charSequence = outcome.reason,
+            other =
+                "`gh pr create` would open a pull request that is ready for review, because --draft is not in " +
+                    "effect. Only a draft pull request may be created: pass --draft, and leave marking it as ready " +
+                    "to the user.",
         )
     }
 
@@ -258,17 +260,18 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr --title view create --body x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh pr create` is put to the user only when this hook can read every argument of it, and here " +
-                "it cannot: --title comes before `pr create`, where gh may take the word after it for its value. " +
-                "Put it after `pr create`.",
+            charSequence = outcome.reason,
+            other =
+                "`gh pr create` is put to the user only when this hook can read every argument of it, and here " +
+                    "it cannot: --title comes before `pr create`, where gh may take the word after it for its value. " +
+                    "Put it after `pr create`.",
         )
     }
 
@@ -278,19 +281,20 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"echo --draft=false | xargs gh pr """ +
                         """create -R github.com/owner/repo --draft --title x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "This gh command is run through xargs or parallel, which adds arguments that this hook cannot " +
-                "see, and they could turn it into a write. Give gh all of its arguments on the command line " +
-                "itself.",
+            charSequence = outcome.reason,
+            other =
+                "This gh command is run through xargs or parallel, which adds arguments that this hook cannot " +
+                    "see, and they could turn it into a write. Give gh all of its arguments on the command line " +
+                    "itself.",
         )
     }
 
@@ -300,14 +304,14 @@ class PullRequestCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr create --draft """ +
                         """--some-future-flag x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -319,9 +323,9 @@ class PullRequestCreateTest {
             bashPayload(command = """gh pr create -R "\${'$'}REPO" --draft --title x""")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 }

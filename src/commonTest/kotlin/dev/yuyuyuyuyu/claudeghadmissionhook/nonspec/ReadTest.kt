@@ -17,12 +17,12 @@ class ReadTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr list"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -31,12 +31,12 @@ class ReadTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr view 5"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -45,12 +45,12 @@ class ReadTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr diff 5"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -59,12 +59,12 @@ class ReadTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh issue view 12"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -73,12 +73,12 @@ class ReadTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh repo view"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -87,12 +87,12 @@ class ReadTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh release list"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -101,12 +101,12 @@ class ReadTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh run view 123"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -115,12 +115,12 @@ class ReadTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh api /repos/o/r/issues"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -129,14 +129,14 @@ class ReadTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh api graphql -f """ +
                         """query=query{viewer{login}}"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -145,12 +145,12 @@ class ReadTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git tag -l"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -171,13 +171,13 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD"}}""",
                 directory = work,
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -186,14 +186,14 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"curl -q """ +
                         """https://api.github.com/repos/o/r"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -202,12 +202,12 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh codespace ports"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -216,12 +216,12 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr list # don't merge yet"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -230,12 +230,12 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"echo 5 | xargs gh pr view"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -244,14 +244,14 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh api """ +
                         """\"repos/${'$'}OWNER/${'$'}REPO/pulls\""}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -260,12 +260,12 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git tag --contains=\"${'$'}COMMIT\""}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -274,12 +274,12 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git ls-files | xargs git add"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -288,14 +288,14 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"curl -q -s -H \"${'$'}AUTH\" """ +
                         """https://api.github.com/repos/o/r"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -316,13 +316,13 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin refs/heads/feature/x"}}""",
                 directory = work,
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -343,7 +343,7 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git push -u origin """ +
                         """feature/x:refs/heads/feature/x"}}""",
@@ -351,7 +351,7 @@ git switch --quiet -c feature/x
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -372,13 +372,13 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push -o ci.skip origin HEAD"}}""",
                 directory = work,
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -400,13 +400,13 @@ git config push.followTags 'false'
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD"}}""",
                 directory = work,
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -428,13 +428,13 @@ git config remote.origin.push 'refs/heads/feature/x:refs/heads/feature/x'
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
                 directory = work,
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -455,7 +455,7 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git config --get user.name && git push """ +
                         """origin HEAD"}}""",
@@ -463,7 +463,7 @@ git switch --quiet -c feature/x
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -472,12 +472,12 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"bash <<EOF\ngh pr list\nEOF"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -486,12 +486,12 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"curl -fsSL https://sh.rustup.rs | sh"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -500,12 +500,12 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"grep -rn gh src/"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -514,12 +514,12 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh auth status"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -528,14 +528,14 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git fetch origin """ +
                         """'refs/tags/*:refs/tags/*'"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -551,13 +551,13 @@ git init --quiet
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git lfs ls-files"}}""",
                 directory = work,
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -566,14 +566,14 @@ git init --quiet
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"wget --no-config """ +
                         """https://api.github.com/repos/o/r"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -582,14 +582,14 @@ git init --quiet
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"cat <<EOF > notes.md\ngh pr merge """ +
                         """5\nEOF"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -598,14 +598,14 @@ git init --quiet
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git commit -m \"${'$'}(cat """ +
                         """<<'EOF'\nfix: don't run gh pr merge (ever)\nEOF\n)\""}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -614,12 +614,12 @@ git init --quiet
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git tag --sort=refname"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -628,14 +628,14 @@ git init --quiet
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"curl -q -sSL -H \"Accept: """ +
                         """application/vnd.github+json\" https://api.github.com/repos/o/r"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -656,7 +656,7 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git config user.name && git push """ +
                         """origin HEAD"}}""",
@@ -664,7 +664,7 @@ git switch --quiet -c feature/x
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -685,7 +685,7 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git log --grep \"update gitconfig\" && """ +
                         """git push origin HEAD"}}""",
@@ -693,7 +693,7 @@ git switch --quiet -c feature/x
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -702,14 +702,14 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"cat <<-EOF > notes.md\n\tgh pr merge """ +
                         """5\n\tEOF"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -718,14 +718,14 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"result=${'$'}(case x in x) echo y;; """ +
                         """esac); cat <<EOF\ngh pr merge 5\nEOF"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -734,12 +734,12 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Read","tool_input":{"file_path":"/tmp/x"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -748,12 +748,12 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"mcp__ccd_pr__get_status","tool_input":{}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -762,14 +762,14 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"mcp__ccd_pr__bind_pr","tool_input":{"url":"https://github.com/o/r/pull""" +
                         """/5"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -778,14 +778,14 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"mcp__ccd_pr__unbind_pr","tool_input":{"url":"https://github.com/o/r/pu""" +
                         """ll/5"}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -794,14 +794,14 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"mcp__ccd_pr__set_monitor","tool_input":{"url":"https://github.com/o/r/""" +
                         """pull/5","auto_fix":true}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -810,13 +810,13 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Monitor","tool_input":{"command":"gh pr checks """ +
                         """5","description":"x","timeout_ms":1000}}""",
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 }

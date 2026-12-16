@@ -20,10 +20,10 @@ class ConfigurationTest {
         val payload = bashPayload(command = "gh pr list")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -33,11 +33,17 @@ class ConfigurationTest {
 
         // Act
         val outcome =
-            sandbox.hook(payload = bashPayload(command = "git push -u origin refs/heads/feature/x"), directory = work)
+            sandbox.respondTo(
+                payload = bashPayload(command = "git push -u origin refs/heads/feature/x"),
+                directory = work,
+            )
 
         // Assert
-        assertEquals("deny", outcome.decision)
-        assertContains(outcome.reason, "This command would push a branch, a write the user has not enabled.")
+        assertEquals(expected = "deny", actual = outcome.decision)
+        assertContains(
+            charSequence = outcome.reason,
+            other = "This command would push a branch, a write the user has not enabled.",
+        )
     }
 
     @Test
@@ -48,14 +54,17 @@ class ConfigurationTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = bashPayload(command = "git push --force-with-lease -u origin refs/heads/feature/x"),
                 directory = work,
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
-        assertContains(outcome.reason, "This command would force-push a branch, a write the user has not enabled.")
+        assertEquals(expected = "deny", actual = outcome.decision)
+        assertContains(
+            charSequence = outcome.reason,
+            other = "This command would force-push a branch, a write the user has not enabled.",
+        )
     }
 
     @Test
@@ -70,11 +79,14 @@ class ConfigurationTest {
             )
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "git push"), directory = work)
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "git push"), directory = work)
 
         // Assert
-        assertEquals("deny", outcome.decision)
-        assertContains(outcome.reason, "This command would force-push a branch, a write the user has not enabled.")
+        assertEquals(expected = "deny", actual = outcome.decision)
+        assertContains(
+            charSequence = outcome.reason,
+            other = "This command would force-push a branch, a write the user has not enabled.",
+        )
     }
 
     @Test
@@ -84,11 +96,16 @@ class ConfigurationTest {
 
         // Act
         val outcome =
-            sandbox.hook(payload = bashPayload(command = "gh pr create -R github.com/owner/repo --draft --title x"))
+            sandbox.respondTo(
+                payload = bashPayload(command = "gh pr create -R github.com/owner/repo --draft --title x"),
+            )
 
         // Assert
-        assertEquals("deny", outcome.decision)
-        assertContains(outcome.reason, "This command would create a pull request, a write the user has not enabled.")
+        assertEquals(expected = "deny", actual = outcome.decision)
+        assertContains(
+            charSequence = outcome.reason,
+            other = "This command would create a pull request, a write the user has not enabled.",
+        )
     }
 
     @Test
@@ -97,11 +114,17 @@ class ConfigurationTest {
         sandbox.gitHub(standIn = GITHUB_THAT_DOES_NOT_ANSWER)
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "gh pr edit 5 -R github.com/owner/repo --body z"))
+        val outcome =
+            sandbox.respondTo(
+                payload = bashPayload(command = "gh pr edit 5 -R github.com/owner/repo --body z"),
+            )
 
         // Assert
-        assertEquals("deny", outcome.decision)
-        assertContains(outcome.reason, "This command would edit a pull request, a write the user has not enabled.")
+        assertEquals(expected = "deny", actual = outcome.decision)
+        assertContains(
+            charSequence = outcome.reason,
+            other = "This command would edit a pull request, a write the user has not enabled.",
+        )
     }
 
     @Test
@@ -110,11 +133,14 @@ class ConfigurationTest {
         val payload = bashPayload(command = "gh release create v1.0.0 --draft --title x")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("deny", outcome.decision)
-        assertContains(outcome.reason, "This command would create a release, a write the user has not enabled.")
+        assertEquals(expected = "deny", actual = outcome.decision)
+        assertContains(
+            charSequence = outcome.reason,
+            other = "This command would create a release, a write the user has not enabled.",
+        )
     }
 
     @Test
@@ -124,11 +150,16 @@ class ConfigurationTest {
 
         // Act
         val outcome =
-            sandbox.hook(payload = bashPayload(command = "gh release edit v1.0.0 -R github.com/owner/repo --notes x"))
+            sandbox.respondTo(
+                payload = bashPayload(command = "gh release edit v1.0.0 -R github.com/owner/repo --notes x"),
+            )
 
         // Assert
-        assertEquals("deny", outcome.decision)
-        assertContains(outcome.reason, "This command would edit a release, a write the user has not enabled.")
+        assertEquals(expected = "deny", actual = outcome.decision)
+        assertContains(
+            charSequence = outcome.reason,
+            other = "This command would edit a release, a write the user has not enabled.",
+        )
     }
 
     @Test
@@ -137,11 +168,14 @@ class ConfigurationTest {
         val payload = bashPayload(command = "echo x | xargs gh release create v1.0.0 --draft --title")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("deny", outcome.decision)
-        assertContains(outcome.reason, "This command would create a release, a write the user has not enabled.")
+        assertEquals(expected = "deny", actual = outcome.decision)
+        assertContains(
+            charSequence = outcome.reason,
+            other = "This command would create a release, a write the user has not enabled.",
+        )
     }
 
     @Test
@@ -152,10 +186,12 @@ class ConfigurationTest {
 
         // Act
         val outcome =
-            sandbox.hook(payload = bashPayload(command = "gh pr create -R github.com/owner/repo --draft --title x"))
+            sandbox.respondTo(
+                payload = bashPayload(command = "gh pr create -R github.com/owner/repo --draft --title x"),
+            )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -166,10 +202,12 @@ class ConfigurationTest {
 
         // Act
         val outcome =
-            sandbox.hook(payload = bashPayload(command = "gh pr create -R github.com/owner/repo --draft --title x"))
+            sandbox.respondTo(
+                payload = bashPayload(command = "gh pr create -R github.com/owner/repo --draft --title x"),
+            )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -180,13 +218,18 @@ class ConfigurationTest {
 
         // Act
         val outcome =
-            sandbox.hook(payload = bashPayload(command = "git push -u origin refs/heads/feature/x"), directory = work)
+            sandbox.respondTo(
+                payload = bashPayload(command = "git push -u origin refs/heads/feature/x"),
+                directory = work,
+            )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`git push` would push a non-default branch. The user has chosen to approve each write like this one.",
+            charSequence = outcome.reason,
+            other =
+                "`git push` would push a non-default branch. The user has chosen to approve each write like " +
+                    "this one.",
         )
     }
 
@@ -198,13 +241,13 @@ class ConfigurationTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = bashPayload(command = "git push --force-with-lease -u origin refs/heads/feature/x"),
                 directory = work,
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -213,10 +256,10 @@ class ConfigurationTest {
         sandbox.configure(configuration = """{"allow": ["createDraftRelease"], "deny": ["createDraftRelease"]}""")
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -225,10 +268,10 @@ class ConfigurationTest {
         sandbox.configure(configuration = """{"allow": ["createDraftRelease"], "ask": ["createDraftRelease"]}""")
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -242,10 +285,10 @@ class ConfigurationTest {
         sandbox.environment(name = "XDG_CONFIG_HOME", value = configurationHome)
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -255,10 +298,10 @@ class ConfigurationTest {
         sandbox.environment(name = "XDG_CONFIG_HOME", value = "relative")
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -267,14 +310,15 @@ class ConfigurationTest {
         sandbox.configure(configuration = """{"ask": ["createDraftRelease"]""")
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "The configuration of this hook could not be used, because it is not valid JSON, so every write is " +
-                "denied until the user fixes it. Tell the user.",
+            charSequence = outcome.reason,
+            other =
+                "The configuration of this hook could not be used, because it is not valid JSON, so every write is " +
+                    "denied until the user fixes it. Tell the user.",
         )
     }
 
@@ -284,11 +328,11 @@ class ConfigurationTest {
         sandbox.configure(configuration = """["createDraftRelease"]""")
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
 
         // Assert
-        assertEquals("deny", outcome.decision)
-        assertContains(outcome.reason, "because it is not a JSON object")
+        assertEquals(expected = "deny", actual = outcome.decision)
+        assertContains(charSequence = outcome.reason, other = "because it is not a JSON object")
     }
 
     @Test
@@ -297,11 +341,11 @@ class ConfigurationTest {
         sandbox.configure(configuration = """{"ask": ["createDraftRelease"], "allowed": []}""")
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
 
         // Assert
-        assertEquals("deny", outcome.decision)
-        assertContains(outcome.reason, "because it has an unknown key, allowed")
+        assertEquals(expected = "deny", actual = outcome.decision)
+        assertContains(charSequence = outcome.reason, other = "because it has an unknown key, allowed")
     }
 
     @Test
@@ -310,11 +354,11 @@ class ConfigurationTest {
         sandbox.configure(configuration = """{"ask": ["createDraftRelease", "mergePullRequest"]}""")
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
 
         // Assert
-        assertEquals("deny", outcome.decision)
-        assertContains(outcome.reason, "because ask names an unknown write, mergePullRequest")
+        assertEquals(expected = "deny", actual = outcome.decision)
+        assertContains(charSequence = outcome.reason, other = "because ask names an unknown write, mergePullRequest")
     }
 
     @Test
@@ -323,11 +367,11 @@ class ConfigurationTest {
         sandbox.configure(configuration = """{"ask": "createDraftRelease"}""")
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"))
 
         // Assert
-        assertEquals("deny", outcome.decision)
-        assertContains(outcome.reason, "because ask is not a list of strings")
+        assertEquals(expected = "deny", actual = outcome.decision)
+        assertContains(charSequence = outcome.reason, other = "because ask is not a list of strings")
     }
 
     @Test
@@ -336,10 +380,10 @@ class ConfigurationTest {
         sandbox.configure(configuration = "not JSON")
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "gh pr list"))
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "gh pr list"))
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -348,13 +392,14 @@ class ConfigurationTest {
         val payload = bashPayload(command = "gh pr merge 5")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
         assertContains(
-            outcome.reason,
-            "GitHub access is read-only under this hook: every write is denied, and the user has enabled no " +
-                "exception.",
+            charSequence = outcome.reason,
+            other =
+                "GitHub access is read-only under this hook: every write is denied, and the user has enabled no " +
+                    "exception.",
         )
     }
 
@@ -364,16 +409,17 @@ class ConfigurationTest {
         sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"], "deny": ["createDraftRelease"]}""")
 
         // Act
-        val outcome = sandbox.hook(payload = bashPayload(command = "gh pr merge 5"))
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "gh pr merge 5"))
 
         // Assert
         assertContains(
-            outcome.reason,
-            "GitHub access is read-only under this hook: every write is denied, and the only exceptions are the " +
-                "ones the user has enabled: pushing a non-default branch, as in " +
-                "`git push -u origin refs/heads/NON-DEFAULT-BRANCH`.",
+            charSequence = outcome.reason,
+            other =
+                "GitHub access is read-only under this hook: every write is denied, and the only exceptions are the " +
+                    "ones the user has enabled: pushing a non-default branch, as in " +
+                    "`git push -u origin refs/heads/NON-DEFAULT-BRANCH`.",
         )
-        assertFalse("release" in outcome.reason)
+        assertFalse(actual = "release" in outcome.reason)
     }
 }
 

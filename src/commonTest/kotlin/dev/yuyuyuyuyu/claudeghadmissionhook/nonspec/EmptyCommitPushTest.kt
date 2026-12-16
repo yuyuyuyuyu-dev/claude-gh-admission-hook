@@ -35,7 +35,7 @@ git -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m e
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git push -u origin """ +
                         """refs/heads/feature/x"}}""",
@@ -43,10 +43,10 @@ git -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m e
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`git push` would send an empty commit, one that changes no file:",
+            charSequence = outcome.reason,
+            other = "`git push` would send an empty commit, one that changes no file:",
         )
     }
 
@@ -72,13 +72,13 @@ git -c user.name=x -c user.email=x@example.com commit --quiet -m a
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -102,13 +102,13 @@ git -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m e
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -138,13 +138,13 @@ cd d
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -165,7 +165,7 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git commit --allow-empty -m x && git """ +
                         """push origin HEAD"}}""",
@@ -173,12 +173,13 @@ git switch --quiet -c feature/x
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`git push` is let through only after this hook has looked at the commits it would send, and " +
-                "this command also may add commits to a branch with `git commit`, so those commits are not there " +
-                "yet when this hook looks. Run `git push` in a call of its own.",
+            charSequence = outcome.reason,
+            other =
+                "`git push` is let through only after this hook has looked at the commits it would send, and " +
+                    "this command also may add commits to a branch with `git commit`, so those commits are not there " +
+                    "yet when this hook looks. Run `git push` in a call of its own.",
         )
     }
 
@@ -200,7 +201,7 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git reset --hard HEAD && git push """ +
                         """origin HEAD"}}""",
@@ -208,7 +209,7 @@ git switch --quiet -c feature/x
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -229,7 +230,7 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git push origin """ +
                         """refs/heads/feature/y:refs/heads/feature/y"}}""",
@@ -237,11 +238,12 @@ git switch --quiet -c feature/x
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`git push` is let through only after this hook has made sure that it sends no empty commit, and " +
-                "that could not be done",
+            charSequence = outcome.reason,
+            other =
+                "`git push` is let through only after this hook has made sure that it sends no empty commit, and " +
+                    "that could not be done",
         )
     }
 
@@ -266,7 +268,7 @@ git -c user.name=x -c user.email=x@example.com commit --quiet -m a
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git push -u origin """ +
                         """refs/heads/feature/x"}}""",
@@ -274,7 +276,7 @@ git -c user.name=x -c user.email=x@example.com commit --quiet -m a
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -299,7 +301,7 @@ git -c user.name=x -c user.email=x@example.com commit --quiet -m a
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git push -u origin """ +
                         """refs/heads/feature/x"}}""",
@@ -307,7 +309,7 @@ git -c user.name=x -c user.email=x@example.com commit --quiet -m a
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -336,7 +338,7 @@ git -c user.name=x -c user.email=x@example.com merge --quiet --no-edit feature/y
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git push -u origin """ +
                         """refs/heads/feature/x"}}""",
@@ -344,6 +346,6 @@ git -c user.name=x -c user.email=x@example.com merge --quiet --no-edit feature/y
             )
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 }

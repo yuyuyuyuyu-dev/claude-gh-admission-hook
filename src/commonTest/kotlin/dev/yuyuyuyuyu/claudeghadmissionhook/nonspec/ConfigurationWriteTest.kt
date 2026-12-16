@@ -21,13 +21,13 @@ class ConfigurationWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(payload = editPayload(tool = "Edit", field = "file_path", path = "$folder/config.json"))
+            sandbox.respondTo(payload = editPayload(tool = "Edit", field = "file_path", path = "$folder/config.json"))
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "This command would change the configuration of this hook, a write the user has not enabled.",
+            charSequence = outcome.reason,
+            other = "This command would change the configuration of this hook, a write the user has not enabled.",
         )
     }
 
@@ -38,10 +38,10 @@ class ConfigurationWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(payload = editPayload(tool = "Edit", field = "file_path", path = "$folder/config.json"))
+            sandbox.respondTo(payload = editPayload(tool = "Edit", field = "file_path", path = "$folder/config.json"))
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -50,11 +50,11 @@ class ConfigurationWriteTest {
         val payload = editPayload(tool = "Write", field = "file_path", path = "$folder/config.json")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("ask", outcome.decision)
-        assertContains(outcome.reason, "This would change the configuration of this hook")
+        assertEquals(expected = "ask", actual = outcome.decision)
+        assertContains(charSequence = outcome.reason, other = "This would change the configuration of this hook")
     }
 
     @Test
@@ -64,10 +64,12 @@ class ConfigurationWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(payload = editPayload(tool = "MultiEdit", field = "file_path", path = "$folder/config.json"))
+            sandbox.respondTo(
+                payload = editPayload(tool = "MultiEdit", field = "file_path", path = "$folder/config.json"),
+            )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -76,10 +78,10 @@ class ConfigurationWriteTest {
         val payload = editPayload(tool = "NotebookEdit", field = "notebook_path", path = "$folder/notes.ipynb")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -89,10 +91,10 @@ class ConfigurationWriteTest {
             editPayload(tool = "Edit", field = "file_path", path = "${sandbox.root}/home/.config/gh/config.yml")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -107,10 +109,10 @@ class ConfigurationWriteTest {
             )
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -119,11 +121,14 @@ class ConfigurationWriteTest {
         val payload = editPayload(tool = "Edit", field = "file_path", path = "config.json")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("deny", outcome.decision)
-        assertContains(outcome.reason, "`config.json` is a relative path and no working directory came with it")
+        assertEquals(expected = "deny", actual = outcome.decision)
+        assertContains(
+            charSequence = outcome.reason,
+            other = "`config.json` is a relative path and no working directory came with it",
+        )
     }
 
     @Test
@@ -137,10 +142,10 @@ class ConfigurationWriteTest {
             )
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -157,13 +162,13 @@ class ConfigurationWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     editPayload(tool = "Edit", field = "file_path", path = "${sandbox.root}/dotfiles/hook/config.json"),
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -180,12 +185,12 @@ class ConfigurationWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = editPayload(tool = "Edit", field = "file_path", path = "${sandbox.root}/dotfiles/hook.json"),
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -196,13 +201,13 @@ class ConfigurationWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     editPayload(tool = "Edit", field = "file_path", path = "${sandbox.root}/shortcut/config.json"),
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -212,7 +217,7 @@ class ConfigurationWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     editPayload(
                         tool = "Edit",
@@ -222,7 +227,7 @@ class ConfigurationWriteTest {
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -232,11 +237,13 @@ class ConfigurationWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(payload = bashPayload(command = "echo '{}' > ~/.config/claude-gh-admission-hook/config.json"))
+            sandbox.respondTo(
+                payload = bashPayload(command = "echo '{}' > ~/.config/claude-gh-admission-hook/config.json"),
+            )
 
         // Assert
-        assertEquals("deny", outcome.decision)
-        assertContains(outcome.reason, "This command names claude-gh-admission-hook")
+        assertEquals(expected = "deny", actual = outcome.decision)
+        assertContains(charSequence = outcome.reason, other = "This command names claude-gh-admission-hook")
     }
 
     @Test
@@ -245,10 +252,10 @@ class ConfigurationWriteTest {
         val payload = bashPayload(command = "cat ~/.config/gh/config.yml")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -257,10 +264,10 @@ class ConfigurationWriteTest {
         val payload = bashPayload(command = "gh pr view 2 -R github.com/owner/claude-gh-admission-hook")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -269,10 +276,10 @@ class ConfigurationWriteTest {
         val payload = bashPayload(command = "ls ~/Documents/GitHub/claude-gh-admission-hook")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -281,10 +288,10 @@ class ConfigurationWriteTest {
         val payload = bashPayload(command = "ls build/bin/claude-gh-admission-hook.kexe")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = outcome.decision)
     }
 
     @Test
@@ -293,10 +300,10 @@ class ConfigurationWriteTest {
         val payload = bashPayload(command = "cd ~/.config && cat claude-gh-admission-hook/config.json")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -305,10 +312,10 @@ class ConfigurationWriteTest {
         val payload = bashPayload(command = """echo x > "${'$'}XDG_CONFIG_HOME"/claude-gh-admission-hook/config.json""")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -317,10 +324,10 @@ class ConfigurationWriteTest {
         val payload = bashPayload(command = "cat ~/*/claude-gh-admission-hook/config.json")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -330,10 +337,10 @@ class ConfigurationWriteTest {
         val payload = bashPayload(command = "rm ${sandbox.root}/xdg/claude-gh-admission-hook/config.json")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -347,10 +354,10 @@ class ConfigurationWriteTest {
             )
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -359,9 +366,9 @@ class ConfigurationWriteTest {
         val payload = bashPayload(command = "cat > ~/.Config/CLAUDE-GH-ADMISSION-HOOK/config.json")
 
         // Act
-        val outcome = sandbox.hook(payload = payload)
+        val outcome = sandbox.respondTo(payload = payload)
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 }

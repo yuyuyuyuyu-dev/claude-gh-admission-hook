@@ -18,14 +18,14 @@ class ReleaseCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 -d """ +
                         """--generate-notes"}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -34,14 +34,14 @@ class ReleaseCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 --draft """ +
                         """dist/app.tar.gz"}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -50,14 +50,14 @@ class ReleaseCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 --draft """ +
                         """--notes \"${'$'}(cat notes.md)\""}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -66,14 +66,14 @@ class ReleaseCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"bash -c \"gh release create v1.0.0 """ +
                         """--draft\""}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -82,14 +82,14 @@ class ReleaseCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh -R owner/repo release create v1.0.0 """ +
                         """--draft"}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -98,14 +98,14 @@ class ReleaseCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 --draft """ +
                         """2>&1"}}""",
             )
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = outcome.decision)
     }
 
     @Test
@@ -114,14 +114,14 @@ class ReleaseCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 """ +
                         """--draft=false"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -130,14 +130,14 @@ class ReleaseCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 --notes """ +
                         """--draft"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -146,12 +146,12 @@ class ReleaseCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 # --draft"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -160,14 +160,14 @@ class ReleaseCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 --draft """ +
                         """${'$'}EXTRA"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -176,18 +176,19 @@ class ReleaseCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 --draft > """ +
                         """/dev/null --draft=false"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh release create` would publish a release, because --draft is not in effect. Only a draft " +
-                "release may be created: pass --draft, and leave publishing it to the user.",
+            charSequence = outcome.reason,
+            other =
+                "`gh release create` would publish a release, because --draft is not in effect. Only a draft " +
+                    "release may be created: pass --draft, and leave publishing it to the user.",
         )
     }
 
@@ -197,19 +198,20 @@ class ReleaseCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release --title view create """ +
                         """v1.0.0"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh release create` is put to the user only when this hook can read every argument of it, and " +
-                "here it cannot: --title comes before `release create`, where gh may take the word after it for " +
-                "its value. Put it after `release create`.",
+            charSequence = outcome.reason,
+            other =
+                "`gh release create` is put to the user only when this hook can read every argument of it, and " +
+                    "here it cannot: --title comes before `release create`, where gh may take the word after it for " +
+                    "its value. Put it after `release create`.",
         )
     }
 
@@ -219,13 +221,13 @@ class ReleaseCreateTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 --draft """ +
                         """--some-future-flag x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 }

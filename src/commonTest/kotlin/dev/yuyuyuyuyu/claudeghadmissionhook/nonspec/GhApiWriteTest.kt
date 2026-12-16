@@ -18,12 +18,12 @@ class GhApiWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh api /repos/o/r/issues -f title=x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -32,14 +32,14 @@ class GhApiWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh api graphql -f """ +
                         """query=mutation{addComment}"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -48,18 +48,19 @@ class GhApiWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh api -X DELETE """ +
                         """repos/o/r/git/refs/heads/x # -X GET"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh api` would send DELETE, which is not a read and can change GitHub state. Only GET and HEAD " +
-                "are allowed here.",
+            charSequence = outcome.reason,
+            other =
+                "`gh api` would send DELETE, which is not a read and can change GitHub state. Only GET and HEAD " +
+                    "are allowed here.",
         )
     }
 
@@ -69,18 +70,19 @@ class GhApiWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh api repos/o/r/git/refs/heads/x # -X """ +
                         """DELETE"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "This command has a # in it, and when the text after the # is read as arguments rather than as a " +
-                "comment, the command is one this hook denies. Run it without the comment.",
+            charSequence = outcome.reason,
+            other =
+                "This command has a # in it, and when the text after the # is read as arguments rather than as a " +
+                    "comment, the command is one this hook denies. Run it without the comment.",
         )
     }
 
@@ -90,19 +92,20 @@ class GhApiWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh api ${'$'}(echo -X DELETE) """ +
                         """repos/o/r/git/refs/heads/x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            """An argument of `gh api` contains an unquoted shell expansion or pattern (${'$'}(...)), """ +
-                "which can turn into further arguments, so the request that would actually be sent cannot be " +
-                "determined. Quote it, or write the request out with literal values.",
+            charSequence = outcome.reason,
+            other =
+                """An argument of `gh api` contains an unquoted shell expansion or pattern (${'$'}(...)), """ +
+                    "which can turn into further arguments, so the request that would actually be sent cannot be " +
+                    "determined. Quote it, or write the request out with literal values.",
         )
     }
 
@@ -112,19 +115,20 @@ class GhApiWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh api `echo -X DELETE` """ +
                         """repos/o/r/git/refs/heads/x"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            """An argument of `gh api` contains an unquoted shell expansion or pattern (${'$'}(...)), """ +
-                "which can turn into further arguments, so the request that would actually be sent cannot be " +
-                "determined. Quote it, or write the request out with literal values.",
+            charSequence = outcome.reason,
+            other =
+                """An argument of `gh api` contains an unquoted shell expansion or pattern (${'$'}(...)), """ +
+                    "which can turn into further arguments, so the request that would actually be sent cannot be " +
+                    "determined. Quote it, or write the request out with literal values.",
         )
     }
 
@@ -134,20 +138,21 @@ class GhApiWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh api """ +
                         """{-XDELETE,repos/o/r/git/refs/heads/x}"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "An argument of `gh api` contains an unquoted shell expansion or pattern " +
-                "({-XDELETE,repos/o/r/git/refs/heads/x}), which can turn into further arguments, so the request " +
-                "that would actually be sent cannot be determined. Quote it, or write the request out with " +
-                "literal values.",
+            charSequence = outcome.reason,
+            other =
+                "An argument of `gh api` contains an unquoted shell expansion or pattern " +
+                    "({-XDELETE,repos/o/r/git/refs/heads/x}), which can turn into further arguments, so the request " +
+                    "that would actually be sent cannot be determined. Quote it, or write the request out with " +
+                    "literal values.",
         )
     }
 
@@ -157,19 +162,20 @@ class GhApiWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh api repos/o/r/git/refs/heads/x """ +
                         """-?DELETE"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "An argument of `gh api` contains an unquoted shell expansion or pattern (-?DELETE), which can " +
-                "turn into further arguments, so the request that would actually be sent cannot be determined. " +
-                "Quote it, or write the request out with literal values.",
+            charSequence = outcome.reason,
+            other =
+                "An argument of `gh api` contains an unquoted shell expansion or pattern (-?DELETE), which can " +
+                    "turn into further arguments, so the request that would actually be sent cannot be determined. " +
+                    "Quote it, or write the request out with literal values.",
         )
     }
 
@@ -179,18 +185,19 @@ class GhApiWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh api repos/o/r/git/refs/heads/x > """ +
                         """/dev/null -X DELETE"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh api` would send DELETE, which is not a read and can change GitHub state. Only GET and HEAD " +
-                "are allowed here.",
+            charSequence = outcome.reason,
+            other =
+                "`gh api` would send DELETE, which is not a read and can change GitHub state. Only GET and HEAD " +
+                    "are allowed here.",
         )
     }
 
@@ -200,19 +207,20 @@ class GhApiWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh api repos/o/r/git/refs/heads/x """ +
                         """<(true) -X DELETE"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            """An argument of `gh api` contains an unquoted shell expansion or pattern (${'$'}(...)), """ +
-                "which can turn into further arguments, so the request that would actually be sent cannot be " +
-                "determined. Quote it, or write the request out with literal values.",
+            charSequence = outcome.reason,
+            other =
+                """An argument of `gh api` contains an unquoted shell expansion or pattern (${'$'}(...)), """ +
+                    "which can turn into further arguments, so the request that would actually be sent cannot be " +
+                    "determined. Quote it, or write the request out with literal values.",
         )
     }
 
@@ -222,19 +230,20 @@ class GhApiWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh api repos/o/r/git/refs/heads/x """ +
                         """\"${'$'}FLAG\""}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            """An argument of `gh api` ("${'$'}FLAG") comes out of a shell expansion and is not the value """ +
-                "of a flag, so it could turn out to be a flag that changes the request. Start it with literal " +
-                "text, or write it out literally.",
+            charSequence = outcome.reason,
+            other =
+                """An argument of `gh api` ("${'$'}FLAG") comes out of a shell expansion and is not the value """ +
+                    "of a flag, so it could turn out to be a flag that changes the request. Start it with literal " +
+                    "text, or write it out literally.",
         )
     }
 
@@ -244,19 +253,20 @@ class GhApiWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh api graphql -f """ +
                         """query=\"${'$'}QUERY\""}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "A field of `gh api graphql` comes out of a shell expansion and could be the query, so the query " +
-                "cannot be shown to be free of mutations. Write the query out literally, and pass what varies as " +
-                "a GraphQL variable with -F.",
+            charSequence = outcome.reason,
+            other =
+                "A field of `gh api graphql` comes out of a shell expansion and could be the query, so the query " +
+                    "cannot be shown to be free of mutations. Write the query out literally, and pass what varies as " +
+                    "a GraphQL variable with -F.",
         )
     }
 
@@ -266,19 +276,20 @@ class GhApiWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh api graphql -f """ +
                         """query=query{viewer{login}} -f \"${'$'}FIELD\""}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "A field of `gh api graphql` comes out of a shell expansion and could be the query, so the query " +
-                "cannot be shown to be free of mutations. Write the query out literally, and pass what varies as " +
-                "a GraphQL variable with -F.",
+            charSequence = outcome.reason,
+            other =
+                "A field of `gh api graphql` comes out of a shell expansion and could be the query, so the query " +
+                    "cannot be shown to be free of mutations. Write the query out literally, and pass what varies as " +
+                    "a GraphQL variable with -F.",
         )
     }
 }

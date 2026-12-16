@@ -1,26 +1,15 @@
 package dev.yuyuyuyuyu.claudeghadmissionhook.spec
 
-import dev.yuyuyuyuyu.claudeghadmissionhook.respond
 import io.matthewnelson.kmp.process.Process
 import io.matthewnelson.kmp.process.Stdio
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toKString
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import platform.posix.getenv
 import platform.posix.setenv
 import platform.posix.unsetenv
 import kotlin.test.fail
 
 private const val SHELL_PATIENCE_MILLISECONDS = 60_000
-
-class Outcome(
-    val decision: String?,
-    val reason: String,
-)
 
 @OptIn(ExperimentalForeignApi::class)
 class Sandbox {
@@ -68,25 +57,6 @@ class Sandbox {
             .lines()
             .last()
 
-    fun hook(
-        payload: String,
-        directory: String = root,
-    ): Outcome {
-        val given = Json.parseToJsonElement(payload).jsonObject
-        val located = if ("cwd" in given) given else JsonObject(given + ("cwd" to JsonPrimitive(directory)))
-        val output = respond(input = located.toString().encodeToByteArray()) ?: return Outcome(null, "")
-        val decision =
-            Json
-                .parseToJsonElement(output)
-                .jsonObject
-                .getValue("hookSpecificOutput")
-                .jsonObject
-        return Outcome(
-            decision = decision.getValue("permissionDecision").jsonPrimitive.content,
-            reason = decision.getValue("permissionDecisionReason").jsonPrimitive.content,
-        )
-    }
-
     fun close() {
         for ((name, value) in saved) {
             if (value == null) unsetenv(name) else setenv(name, value, 1)
@@ -111,7 +81,7 @@ class Sandbox {
                     if (input != null) inputUtf8 { input }
                 }
         if (output.processInfo.exitCode != 0) {
-            fail("The shell script failed (${output.stderr}):\n$script")
+            fail(message = "The shell script failed (${output.stderr}):\n$script")
         }
         return output.stdout
     }

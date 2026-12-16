@@ -18,14 +18,14 @@ class NestedScriptWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"bash -c \"gh issue create --title """ +
                         """x\""}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -34,14 +34,14 @@ class NestedScriptWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"echo ${'$'}(gh repo delete """ +
                         """owner/name)"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -50,18 +50,19 @@ class NestedScriptWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"bash -lc \"gh pr merge 5\""}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
-                "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
-                "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
-                "claude-gh-admission-hook is what needs the entry.",
+            charSequence = outcome.reason,
+            other =
+                "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
+                    "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
+                    "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
+                    "claude-gh-admission-hook is what needs the entry.",
         )
     }
 
@@ -71,18 +72,19 @@ class NestedScriptWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"bash <<EOF\ngh pr merge 5\nEOF"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
-                "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
-                "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
-                "claude-gh-admission-hook is what needs the entry.",
+            charSequence = outcome.reason,
+            other =
+                "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
+                    "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
+                    "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
+                    "claude-gh-admission-hook is what needs the entry.",
         )
     }
 
@@ -92,17 +94,18 @@ class NestedScriptWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"echo \"gh pr merge 5\" | bash"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`bash` is given its script on standard input here, and this command mentions gh, a git tag or " +
-                "the GitHub API outside a here-document, so what the script would run cannot be determined. Run " +
-                "the GitHub part as a command of its own.",
+            charSequence = outcome.reason,
+            other =
+                "`bash` is given its script on standard input here, and this command mentions gh, a git tag or " +
+                    "the GitHub API outside a here-document, so what the script would run cannot be determined. Run " +
+                    "the GitHub part as a command of its own.",
         )
     }
 
@@ -112,19 +115,20 @@ class NestedScriptWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"SCRIPT='gh pr merge 5'; bash -c """ +
                         """\"${'$'}SCRIPT\""}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "The script given to `bash -c` comes out of a shell expansion, and this command mentions gh, a " +
-                "git tag or the GitHub API, so what the script would run cannot be determined. Write the script " +
-                "out literally.",
+            charSequence = outcome.reason,
+            other =
+                "The script given to `bash -c` comes out of a shell expansion, and this command mentions gh, a " +
+                    "git tag or the GitHub API, so what the script would run cannot be determined. Write the script " +
+                    "out literally.",
         )
     }
 
@@ -134,19 +138,20 @@ class NestedScriptWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"COMMAND='gh pr merge 5'; eval """ +
                         """\"${'$'}COMMAND\""}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "An argument of `eval` comes out of a shell expansion, and this command mentions gh, a git tag " +
-                "or the GitHub API, so what `eval` would run cannot be determined. Write the command out " +
-                "literally.",
+            charSequence = outcome.reason,
+            other =
+                "An argument of `eval` comes out of a shell expansion, and this command mentions gh, a git tag " +
+                    "or the GitHub API, so what `eval` would run cannot be determined. Write the command out " +
+                    "literally.",
         )
     }
 
@@ -156,7 +161,7 @@ class NestedScriptWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"bash -c \"bash -c \\\"bash -c """ +
                         """\\\\\\\"bash -c 'bash -c \\\\\\\\\\\\\\\"gh pr merge """ +
@@ -164,12 +169,13 @@ class NestedScriptWriteTest {
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "This command mentions gh, a git tag or the GitHub API inside more nested shells and " +
-                "substitutions than this hook reads, so what it would run cannot be determined. Run the GitHub " +
-                "part as a command of its own.",
+            charSequence = outcome.reason,
+            other =
+                "This command mentions gh, a git tag or the GitHub API inside more nested shells and " +
+                    "substitutions than this hook reads, so what it would run cannot be determined. Run the GitHub " +
+                    "part as a command of its own.",
         )
     }
 
@@ -179,18 +185,19 @@ class NestedScriptWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"echo \"<<EOF\"\ngh pr merge 5\nEOF"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
-                "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
-                "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
-                "claude-gh-admission-hook is what needs the entry.",
+            charSequence = outcome.reason,
+            other =
+                "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
+                    "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
+                    "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
+                    "claude-gh-admission-hook is what needs the entry.",
         )
     }
 
@@ -200,18 +207,19 @@ class NestedScriptWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":": # <<EOF\ngh pr merge 5\nEOF"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
-                "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
-                "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
-                "claude-gh-admission-hook is what needs the entry.",
+            charSequence = outcome.reason,
+            other =
+                "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
+                    "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
+                    "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
+                    "claude-gh-admission-hook is what needs the entry.",
         )
     }
 
@@ -221,20 +229,21 @@ class NestedScriptWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"echo ${'$'}((1<<EOF))\ngh pr merge """ +
                         """5\nEOF"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
-                "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
-                "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
-                "claude-gh-admission-hook is what needs the entry.",
+            charSequence = outcome.reason,
+            other =
+                "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
+                    "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
+                    "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
+                    "claude-gh-admission-hook is what needs the entry.",
         )
     }
 
@@ -244,18 +253,19 @@ class NestedScriptWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"cat <<E'OF'\nEOF\ngh pr merge 5\nE"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
-                "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
-                "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
-                "claude-gh-admission-hook is what needs the entry.",
+            charSequence = outcome.reason,
+            other =
+                "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
+                    "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
+                    "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
+                    "claude-gh-admission-hook is what needs the entry.",
         )
     }
 
@@ -265,18 +275,19 @@ class NestedScriptWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"cat <<A-B\nA-B\ngh pr merge 5\nA"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
-                "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
-                "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
-                "claude-gh-admission-hook is what needs the entry.",
+            charSequence = outcome.reason,
+            other =
+                "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
+                    "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
+                    "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
+                    "claude-gh-admission-hook is what needs the entry.",
         )
     }
 
@@ -286,20 +297,21 @@ class NestedScriptWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"echo \"${'$'}(case a in a) echo """ +
                         """\"<<EOF\";; esac)\"\ngh pr merge 5\nEOF"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
-                "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
-                "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
-                "claude-gh-admission-hook is what needs the entry.",
+            charSequence = outcome.reason,
+            other =
+                "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
+                    "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
+                    "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
+                    "claude-gh-admission-hook is what needs the entry.",
         )
     }
 }

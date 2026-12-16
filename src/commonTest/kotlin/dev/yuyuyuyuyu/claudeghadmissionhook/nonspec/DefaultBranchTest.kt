@@ -29,18 +29,19 @@ git remote add origin ../remote.git
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push -u origin HEAD"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`git push` would push to main, which is the default branch of origin. Only a non-default branch " +
-                "may be pushed: create one with `git switch -c NON-DEFAULT-BRANCH`, and push it with `git push " +
-                "-u origin refs/heads/NON-DEFAULT-BRANCH`.",
+            charSequence = outcome.reason,
+            other =
+                "`git push` would push to main, which is the default branch of origin. Only a non-default branch " +
+                    "may be pushed: create one with `git switch -c NON-DEFAULT-BRANCH`, and push it with `git push " +
+                    "-u origin refs/heads/NON-DEFAULT-BRANCH`.",
         )
     }
 
@@ -63,13 +64,13 @@ git config branch.main.merge refs/heads/main
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -90,13 +91,13 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin refs/heads/main"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -117,13 +118,13 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD:refs/heads/main"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -147,13 +148,13 @@ git config branch.feature/x.merge refs/heads/main
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -175,13 +176,13 @@ git config remote.origin.push 'refs/heads/feature/x:refs/heads/main'
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -203,13 +204,13 @@ git config remote.origin.push 'refs/heads/*:refs/heads/*'
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -231,13 +232,13 @@ git config push.default matching
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -258,13 +259,13 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push --all origin"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -285,17 +286,18 @@ git switch --quiet --detach
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`git push` would push the branch that is checked out, but HEAD is detached, so which branch it " +
-                "would push to cannot be determined.",
+            charSequence = outcome.reason,
+            other =
+                "`git push` would push the branch that is checked out, but HEAD is detached, so which branch it " +
+                    "would push to cannot be determined.",
         )
     }
 
@@ -317,17 +319,18 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push nowhere HEAD"}}""",
                 directory = work,
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`git push` is let through only after this hook has made sure that it does not push to the " +
-                "default branch, and that could not be done",
+            charSequence = outcome.reason,
+            other =
+                "`git push` is let through only after this hook has made sure that it does not push to the " +
+                    "default branch, and that could not be done",
         )
     }
 
@@ -349,7 +352,7 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git switch main && git push origin """ +
                         """HEAD"}}""",
@@ -357,13 +360,14 @@ git switch --quiet -c feature/x
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`git push` and git commands that may be aliases are let through only after this hook has looked " +
-                "at the git configuration they would run under and the branch that is checked out, and this " +
-                "command also may switch the branch that is checked out with `git switch`, so either could be " +
-                "another one by the time they run.",
+            charSequence = outcome.reason,
+            other =
+                "`git push` and git commands that may be aliases are let through only after this hook has looked " +
+                    "at the git configuration they would run under and the branch that is checked out, and this " +
+                    "command also may switch the branch that is checked out with `git switch`, so either could be " +
+                    "another one by the time they run.",
         )
     }
 
@@ -385,7 +389,7 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git checkout main && git push origin """ +
                         """HEAD"}}""",
@@ -393,7 +397,7 @@ git switch --quiet -c feature/x
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -414,7 +418,7 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git branch -m main && git push origin """ +
                         """HEAD"}}""",
@@ -422,7 +426,7 @@ git switch --quiet -c feature/x
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -443,7 +447,7 @@ git switch --quiet -c feature/x
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr checkout 5 && git push origin """ +
                         """HEAD"}}""",
@@ -451,6 +455,6 @@ git switch --quiet -c feature/x
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 }

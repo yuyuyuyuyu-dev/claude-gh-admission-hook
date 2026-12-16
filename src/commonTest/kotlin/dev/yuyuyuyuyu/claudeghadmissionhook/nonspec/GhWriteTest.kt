@@ -18,12 +18,12 @@ class GhWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr merge 5"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -32,12 +32,12 @@ class GhWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr review 5 --approve"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -46,12 +46,12 @@ class GhWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh issue comment 12 --body hi"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -60,12 +60,12 @@ class GhWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh repo edit --visibility public"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -74,12 +74,12 @@ class GhWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh repo delete owner/name"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -88,12 +88,12 @@ class GhWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh secret set TOKEN"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -102,12 +102,12 @@ class GhWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr some-future-write 5"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -116,12 +116,12 @@ class GhWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh auth token"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
     }
 
     @Test
@@ -130,18 +130,19 @@ class GhWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh pr --subject view merge 5"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
-                "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
-                "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
-                "claude-gh-admission-hook is what needs the entry.",
+            charSequence = outcome.reason,
+            other =
+                "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
+                    "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
+                    "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
+                    "claude-gh-admission-hook is what needs the entry.",
         )
     }
 
@@ -151,17 +152,18 @@ class GhWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh -R ${'$'}REPO pr view 5"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            """${'$'}REPO comes before the end of the gh subcommand and contains a shell expansion or """ +
-                "pattern, so which subcommand gh would run cannot be determined. Write the subcommand out " +
-                "literally, and put the flags after it.",
+            charSequence = outcome.reason,
+            other =
+                """${'$'}REPO comes before the end of the gh subcommand and contains a shell expansion or """ +
+                    "pattern, so which subcommand gh would run cannot be determined. Write the subcommand out " +
+                    "literally, and put the flags after it.",
         )
     }
 
@@ -171,21 +173,22 @@ class GhWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh codespace ports visibility """ +
                         """80:public"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh codespace ports visibility` is not on this hook's allow-list of gh subcommands that only " +
-                "read from GitHub, so it cannot be shown to leave GitHub unchanged. Read the data with a gh " +
-                "command that is on the list, or ask the user to run this one. If `gh codespace ports " +
-                "visibility` really only reads, the allow-list in claude-gh-admission-hook is what needs the " +
-                "entry.",
+            charSequence = outcome.reason,
+            other =
+                "`gh codespace ports visibility` is not on this hook's allow-list of gh subcommands that only " +
+                    "read from GitHub, so it cannot be shown to leave GitHub unchanged. Read the data with a gh " +
+                    "command that is on the list, or ask the user to run this one. If `gh codespace ports " +
+                    "visibility` really only reads, the allow-list in claude-gh-admission-hook is what needs the " +
+                    "entry.",
         )
     }
 
@@ -195,18 +198,19 @@ class GhWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh codespace ports forward 80:80"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh codespace ports forward` is not on this hook's allow-list of gh subcommands that only read " +
-                "from GitHub, so it cannot be shown to leave GitHub unchanged. Read the data with a gh command " +
-                "that is on the list, or ask the user to run this one. If `gh codespace ports forward` really " +
-                "only reads, the allow-list in claude-gh-admission-hook is what needs the entry.",
+            charSequence = outcome.reason,
+            other =
+                "`gh codespace ports forward` is not on this hook's allow-list of gh subcommands that only read " +
+                    "from GitHub, so it cannot be shown to leave GitHub unchanged. Read the data with a gh command " +
+                    "that is on the list, or ask the user to run this one. If `gh codespace ports forward` really " +
+                    "only reads, the allow-list in claude-gh-admission-hook is what needs the entry.",
         )
     }
 
@@ -216,20 +220,21 @@ class GhWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr create -R github.com/owner/repo """ +
                         """--draft --title x && gh pr merge 5"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
-                "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
-                "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
-                "claude-gh-admission-hook is what needs the entry.",
+            charSequence = outcome.reason,
+            other =
+                "`gh pr merge` is not on this hook's allow-list of gh subcommands that only read from GitHub, so " +
+                    "it cannot be shown to leave GitHub unchanged. Read the data with a gh command that is on the " +
+                    "list, or ask the user to run this one. If `gh pr merge` really only reads, the allow-list in " +
+                    "claude-gh-admission-hook is what needs the entry.",
         )
     }
 
@@ -239,16 +244,17 @@ class GhWriteTest {
 
         // Act
         val outcome =
-            sandbox.hook(
+            sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"gh auth status --show-token"}}""",
             )
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = outcome.decision)
         assertContains(
-            outcome.reason,
-            "`gh auth status` was given --show-token, which could print the credential gh stored, and with " +
-                "that credential any write can be made past this hook. Run `gh auth status` without it.",
+            charSequence = outcome.reason,
+            other =
+                "`gh auth status` was given --show-token, which could print the credential gh stored, and with " +
+                    "that credential any write can be made past this hook. Run `gh auth status` without it.",
         )
     }
 }
