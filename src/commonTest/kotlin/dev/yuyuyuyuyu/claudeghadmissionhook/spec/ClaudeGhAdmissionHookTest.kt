@@ -1,5 +1,6 @@
 package dev.yuyuyuyuyu.claudeghadmissionhook.spec
 
+import dev.yuyuyuyuyu.claudeghadmissionhook.respond
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,18 +16,15 @@ class ClaudeGhAdmissionHookTest {
     fun `should deny a write to GitHub when the user has enabled none`() {
         // Arrange
         val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+        val input =
+            """{"cwd":"$work","tool_name":"Bash","tool_input":""" +
+                """{"command":"git push -u origin refs/heads/feature/x"}}"""
 
         // Act
-        val outcome =
-            sandbox.hook(
-                payload =
-                    """{"tool_name":"Bash","tool_input":""" +
-                        """{"command":"git push -u origin refs/heads/feature/x"}}""",
-                directory = work,
-            )
+        val output = respond(input = input.encodeToByteArray())
 
         // Assert
-        assertEquals("deny", outcome.decision)
+        assertEquals(expected = "deny", actual = permissionDecisionIn(output = output))
     }
 
     @Test
@@ -34,18 +32,15 @@ class ClaudeGhAdmissionHookTest {
         // Arrange
         sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
         val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+        val input =
+            """{"cwd":"$work","tool_name":"Bash","tool_input":""" +
+                """{"command":"git push -u origin refs/heads/feature/x"}}"""
 
         // Act
-        val outcome =
-            sandbox.hook(
-                payload =
-                    """{"tool_name":"Bash","tool_input":""" +
-                        """{"command":"git push -u origin refs/heads/feature/x"}}""",
-                directory = work,
-            )
+        val output = respond(input = input.encodeToByteArray())
 
         // Assert
-        assertNull(outcome.decision)
+        assertNull(actual = output)
     }
 
     @Test
@@ -53,18 +48,15 @@ class ClaudeGhAdmissionHookTest {
         // Arrange
         sandbox.configure(configuration = """{"ask": ["forcePushToNonDefaultBranch"]}""")
         val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+        val input =
+            """{"cwd":"$work","tool_name":"Bash","tool_input":""" +
+                """{"command":"git push --force-with-lease -u origin refs/heads/feature/x"}}"""
 
         // Act
-        val outcome =
-            sandbox.hook(
-                payload =
-                    """{"tool_name":"Bash","tool_input":""" +
-                        """{"command":"git push --force-with-lease -u origin refs/heads/feature/x"}}""",
-                directory = work,
-            )
+        val output = respond(input = input.encodeToByteArray())
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = permissionDecisionIn(output = output))
     }
 
     @Test
@@ -72,17 +64,15 @@ class ClaudeGhAdmissionHookTest {
         // Arrange
         sandbox.configure(configuration = """{"ask": ["createDraftPullRequest"]}""")
         sandbox.gitHub(standIn = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
+        val input =
+            """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
+                """{"command":"gh pr create -R github.com/owner/repo --draft --title x --body y"}}"""
 
         // Act
-        val outcome =
-            sandbox.hook(
-                payload =
-                    """{"tool_name":"Bash","tool_input":""" +
-                        """{"command":"gh pr create -R github.com/owner/repo --draft --title x --body y"}}""",
-            )
+        val output = respond(input = input.encodeToByteArray())
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = permissionDecisionIn(output = output))
     }
 
     @Test
@@ -90,34 +80,30 @@ class ClaudeGhAdmissionHookTest {
         // Arrange
         sandbox.configure(configuration = """{"ask": ["editDraftPullRequest"]}""")
         sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        val input =
+            """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
+                """{"command":"gh pr edit 5 -R github.com/owner/repo --body z"}}"""
 
         // Act
-        val outcome =
-            sandbox.hook(
-                payload =
-                    """{"tool_name":"Bash","tool_input":""" +
-                        """{"command":"gh pr edit 5 -R github.com/owner/repo --body z"}}""",
-            )
+        val output = respond(input = input.encodeToByteArray())
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = permissionDecisionIn(output = output))
     }
 
     @Test
     fun `should ask before a draft release is created when createDraftRelease is set to ask`() {
         // Arrange
         sandbox.configure(configuration = """{"ask": ["createDraftRelease"]}""")
+        val input =
+            """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
+                """{"command":"gh release create v1.0.0 --draft --title x --notes y"}}"""
 
         // Act
-        val outcome =
-            sandbox.hook(
-                payload =
-                    """{"tool_name":"Bash","tool_input":""" +
-                        """{"command":"gh release create v1.0.0 --draft --title x --notes y"}}""",
-            )
+        val output = respond(input = input.encodeToByteArray())
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = permissionDecisionIn(output = output))
     }
 
     @Test
@@ -125,34 +111,31 @@ class ClaudeGhAdmissionHookTest {
         // Arrange
         sandbox.configure(configuration = """{"ask": ["editDraftRelease"]}""")
         sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_RELEASE)
+        val input =
+            """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
+                """{"command":"gh release edit v1.0.0 -R github.com/owner/repo --notes x"}}"""
 
         // Act
-        val outcome =
-            sandbox.hook(
-                payload =
-                    """{"tool_name":"Bash","tool_input":""" +
-                        """{"command":"gh release edit v1.0.0 -R github.com/owner/repo --notes x"}}""",
-            )
+        val output = respond(input = input.encodeToByteArray())
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = permissionDecisionIn(output = output))
     }
 
     @Test
     fun `should ask before the configuration of this hook is edited when writeConfiguration is in no list`() {
         // Arrange
         sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
+        val input =
+            """{"cwd":"${sandbox.root}","tool_name":"Edit","tool_input":""" +
+                """{"file_path":"${sandbox.root}/home/.config/claude-gh-admission-hook/config.json",""" +
+                """"old_string":"allow","new_string":"ask"}}"""
 
         // Act
-        val outcome =
-            sandbox.hook(
-                payload =
-                    """{"tool_name":"Edit","tool_input":{"file_path":"${sandbox.root}/home/.config/""" +
-                        """claude-gh-admission-hook/config.json","old_string":"allow","new_string":"ask"}}""",
-            )
+        val output = respond(input = input.encodeToByteArray())
 
         // Assert
-        assertEquals("ask", outcome.decision)
+        assertEquals(expected = "ask", actual = permissionDecisionIn(output = output))
     }
 }
 
