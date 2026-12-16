@@ -4,7 +4,6 @@ import dev.yuyuyuyuyu.claudeghadmissionhook.respond
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class ClaudeGhAdmissionHookTest {
     private val sandbox = Sandbox()
@@ -28,98 +27,116 @@ class ClaudeGhAdmissionHookTest {
     }
 
     @Test
-    fun `should let a non-default branch be pushed when pushToNonDefaultBranch is allowed`() {
+    fun `should let pushToNonDefaultBranch be set to allow or ask or deny`() {
         // Arrange
-        sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
         val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
         val input =
             """{"cwd":"$work","tool_name":"Bash","tool_input":""" +
                 """{"command":"git push -u origin refs/heads/feature/x"}}"""
 
         // Act
-        val output = respond(input = input.encodeToByteArray())
+        val decisions =
+            DECISION_FOR_EACH_LIST.keys.associateWith { list ->
+                sandbox.configure(configuration = """{"$list": ["pushToNonDefaultBranch"]}""")
+                permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
+            }
 
         // Assert
-        assertNull(actual = output)
+        assertEquals(expected = DECISION_FOR_EACH_LIST, actual = decisions)
     }
 
     @Test
-    fun `should ask before a forced push when forcePushToNonDefaultBranch is set to ask`() {
+    fun `should let forcePushToNonDefaultBranch be set to allow or ask or deny`() {
         // Arrange
-        sandbox.configure(configuration = """{"ask": ["forcePushToNonDefaultBranch"]}""")
         val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
         val input =
             """{"cwd":"$work","tool_name":"Bash","tool_input":""" +
                 """{"command":"git push --force-with-lease -u origin refs/heads/feature/x"}}"""
 
         // Act
-        val output = respond(input = input.encodeToByteArray())
+        val decisions =
+            DECISION_FOR_EACH_LIST.keys.associateWith { list ->
+                sandbox.configure(configuration = """{"$list": ["forcePushToNonDefaultBranch"]}""")
+                permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
+            }
 
         // Assert
-        assertEquals(expected = "ask", actual = permissionDecisionIn(output = output))
+        assertEquals(expected = DECISION_FOR_EACH_LIST, actual = decisions)
     }
 
     @Test
-    fun `should ask before a draft pull request is created when createDraftPullRequest is set to ask`() {
+    fun `should let createDraftPullRequest be set to allow or ask or deny`() {
         // Arrange
-        sandbox.configure(configuration = """{"ask": ["createDraftPullRequest"]}""")
         sandbox.gitHub(standIn = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
         val input =
             """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
                 """{"command":"gh pr create -R github.com/owner/repo --draft --title x --body y"}}"""
 
         // Act
-        val output = respond(input = input.encodeToByteArray())
+        val decisions =
+            DECISION_FOR_EACH_LIST.keys.associateWith { list ->
+                sandbox.configure(configuration = """{"$list": ["createDraftPullRequest"]}""")
+                permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
+            }
 
         // Assert
-        assertEquals(expected = "ask", actual = permissionDecisionIn(output = output))
+        assertEquals(expected = DECISION_FOR_EACH_LIST, actual = decisions)
     }
 
     @Test
-    fun `should ask before a draft pull request is edited when editDraftPullRequest is set to ask`() {
+    fun `should let editDraftPullRequest be set to allow or ask or deny`() {
         // Arrange
-        sandbox.configure(configuration = """{"ask": ["editDraftPullRequest"]}""")
         sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
         val input =
             """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
                 """{"command":"gh pr edit 5 -R github.com/owner/repo --body z"}}"""
 
         // Act
-        val output = respond(input = input.encodeToByteArray())
+        val decisions =
+            DECISION_FOR_EACH_LIST.keys.associateWith { list ->
+                sandbox.configure(configuration = """{"$list": ["editDraftPullRequest"]}""")
+                permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
+            }
 
         // Assert
-        assertEquals(expected = "ask", actual = permissionDecisionIn(output = output))
+        assertEquals(expected = DECISION_FOR_EACH_LIST, actual = decisions)
     }
 
     @Test
-    fun `should ask before a draft release is created when createDraftRelease is set to ask`() {
+    fun `should let createDraftRelease be set to allow or ask or deny`() {
         // Arrange
-        sandbox.configure(configuration = """{"ask": ["createDraftRelease"]}""")
         val input =
             """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
                 """{"command":"gh release create v1.0.0 --draft --title x --notes y"}}"""
 
         // Act
-        val output = respond(input = input.encodeToByteArray())
+        val decisions =
+            DECISION_FOR_EACH_LIST.keys.associateWith { list ->
+                sandbox.configure(configuration = """{"$list": ["createDraftRelease"]}""")
+                permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
+            }
 
         // Assert
-        assertEquals(expected = "ask", actual = permissionDecisionIn(output = output))
+        assertEquals(expected = DECISION_FOR_EACH_LIST, actual = decisions)
     }
 
     @Test
-    fun `should ask before a draft release is edited when editDraftRelease is set to ask`() {
+    fun `should let editDraftRelease be set to allow or ask or deny`() {
         // Arrange
-        sandbox.configure(configuration = """{"ask": ["editDraftRelease"]}""")
         sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_RELEASE)
         val input =
             """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
                 """{"command":"gh release edit v1.0.0 -R github.com/owner/repo --notes x"}}"""
 
         // Act
-        val output = respond(input = input.encodeToByteArray())
+        val decisions =
+            DECISION_FOR_EACH_LIST.keys.associateWith { list ->
+                sandbox.configure(configuration = """{"$list": ["editDraftRelease"]}""")
+                permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
+            }
 
         // Assert
-        assertEquals(expected = "ask", actual = permissionDecisionIn(output = output))
+        assertEquals(expected = DECISION_FOR_EACH_LIST, actual = decisions)
     }
 
     @Test
@@ -138,6 +155,8 @@ class ClaudeGhAdmissionHookTest {
         assertEquals(expected = "ask", actual = permissionDecisionIn(output = output))
     }
 }
+
+private val DECISION_FOR_EACH_LIST = mapOf("allow" to null, "ask" to "ask", "deny" to "deny")
 
 private const val REPOSITORY_ON_A_NON_DEFAULT_BRANCH = """
 git init --quiet --initial-branch=main work
