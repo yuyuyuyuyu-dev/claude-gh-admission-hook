@@ -4,6 +4,7 @@ import dev.yuyuyuyuyu.claudeghadmissionhook.respond
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class ClaudeGhAdmissionHookTest {
     private val sandbox = Sandbox()
@@ -24,6 +25,47 @@ class ClaudeGhAdmissionHookTest {
 
         // Assert
         assertEquals(expected = "deny", actual = permissionDecisionIn(output = output))
+    }
+
+    @Test
+    fun `should read the configuration from XDG_CONFIG_HOME when it is set`() {
+        // Arrange
+        sandbox.environment(name = "XDG_CONFIG_HOME", value = "${sandbox.root}/xdg")
+        sandbox.write(
+            path = "${sandbox.root}/xdg/claude-gh-admission-hook/config.json",
+            text = """{"allow": ["pushToNonDefaultBranch"]}""",
+        )
+        sandbox.configure(configuration = """{"ask": ["pushToNonDefaultBranch"]}""")
+        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+        val input =
+            """{"cwd":"$work","tool_name":"Bash","tool_input":""" +
+                """{"command":"git push -u origin refs/heads/feature/x"}}"""
+
+        // Act
+        val output = respond(input = input.encodeToByteArray())
+
+        // Assert
+        assertNull(actual = output)
+    }
+
+    @Test
+    fun `should fall back to the config folder in HOME when XDG_CONFIG_HOME is not set`() {
+        // Arrange
+        sandbox.environment(name = "XDG_CONFIG_HOME", value = null)
+        sandbox.write(
+            path = "${sandbox.root}/home/.config/claude-gh-admission-hook/config.json",
+            text = """{"allow": ["pushToNonDefaultBranch"]}""",
+        )
+        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+        val input =
+            """{"cwd":"$work","tool_name":"Bash","tool_input":""" +
+                """{"command":"git push -u origin refs/heads/feature/x"}}"""
+
+        // Act
+        val output = respond(input = input.encodeToByteArray())
+
+        // Assert
+        assertNull(actual = output)
     }
 
     @Test
