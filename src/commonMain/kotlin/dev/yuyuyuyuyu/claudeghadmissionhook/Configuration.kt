@@ -93,6 +93,6 @@ private fun writesUnder(
     val names = (listed as? JsonArray)?.map { element -> (element as? JsonPrimitive)?.takeIf { it.isString }?.content }
     if (names == null || null in names) throw Invalid("${rule.key} is not a list of strings")
     return names.filterNotNull().map { name ->
-        Write.entries.find { it.setting == name } ?: throw Invalid("${rule.key} names an unknown write, $name")
+        Write.entries.find { it.option == name } ?: throw Invalid("${rule.key} names an unknown write, $name")
     }
 }
