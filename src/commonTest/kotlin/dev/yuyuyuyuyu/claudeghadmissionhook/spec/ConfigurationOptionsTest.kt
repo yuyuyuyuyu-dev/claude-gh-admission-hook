@@ -1,15 +1,11 @@
-package dev.yuyuyuyuyu.claudeghadmissionhook.spec.configuration
+package dev.yuyuyuyuyu.claudeghadmissionhook.spec
 
 import dev.yuyuyuyuyu.claudeghadmissionhook.respond
-import dev.yuyuyuyuyu.claudeghadmissionhook.spec.DECISION_FOR_EACH_LIST
-import dev.yuyuyuyuyu.claudeghadmissionhook.spec.REPOSITORY_ON_A_NON_DEFAULT_BRANCH
-import dev.yuyuyuyuyu.claudeghadmissionhook.spec.Sandbox
-import dev.yuyuyuyuyu.claudeghadmissionhook.spec.permissionDecisionIn
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class SettingsTest {
+class ConfigurationOptionsTest {
     private val sandbox = Sandbox()
 
     @AfterTest

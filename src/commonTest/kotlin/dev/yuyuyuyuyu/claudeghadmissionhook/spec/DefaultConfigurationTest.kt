@@ -1,17 +1,30 @@
-package dev.yuyuyuyuyu.claudeghadmissionhook.spec.configuration
+package dev.yuyuyuyuyu.claudeghadmissionhook.spec
 
 import dev.yuyuyuyuyu.claudeghadmissionhook.respond
-import dev.yuyuyuyuyu.claudeghadmissionhook.spec.Sandbox
-import dev.yuyuyuyuyu.claudeghadmissionhook.spec.permissionDecisionIn
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class ConfigurationWriteTest {
+class DefaultConfigurationTest {
     private val sandbox = Sandbox()
 
     @AfterTest
     fun cleanUp() = sandbox.close()
+
+    @Test
+    fun `should deny a write to GitHub when the user has enabled none`() {
+        // Arrange
+        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+        val input =
+            """{"cwd":"$work","tool_name":"Bash","tool_input":""" +
+                """{"command":"git push -u origin refs/heads/feature/x"}}"""
+
+        // Act
+        val output = respond(input = input.encodeToByteArray())
+
+        // Assert
+        assertEquals(expected = "deny", actual = permissionDecisionIn(output = output))
+    }
 
     @Test
     fun `should ask before the configuration of this hook is edited when writeConfiguration is in no list`() {
