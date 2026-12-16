@@ -14,9 +14,9 @@ class ConfigurationOptionsTest {
     @Test
     fun `should let pushToNonDefaultBranch be set to allow or ask or deny`() {
         // Arrange
-        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+        val work = sandbox.workingCopyOnANonDefaultBranch()
         val input =
-            """{"cwd":"$work","tool_name":"Bash","tool_input":""" +
+            """{"cwd":"${work.path}","tool_name":"Bash","tool_input":""" +
                 """{"command":"git push -u origin refs/heads/feature/x"}}"""
 
         // Act
@@ -33,9 +33,9 @@ class ConfigurationOptionsTest {
     @Test
     fun `should let forcePushToNonDefaultBranch be set to allow or ask or deny`() {
         // Arrange
-        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+        val work = sandbox.workingCopyOnANonDefaultBranch()
         val input =
-            """{"cwd":"$work","tool_name":"Bash","tool_input":""" +
+            """{"cwd":"${work.path}","tool_name":"Bash","tool_input":""" +
                 """{"command":"git push --force-with-lease -u origin refs/heads/feature/x"}}"""
 
         // Act
@@ -52,7 +52,7 @@ class ConfigurationOptionsTest {
     @Test
     fun `should let createDraftPullRequest be set to allow or ask or deny`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
+        sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
         val input =
             """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
                 """{"command":"gh pr create -R github.com/owner/repo --draft --title x --body y"}}"""
@@ -71,7 +71,7 @@ class ConfigurationOptionsTest {
     @Test
     fun `should let editDraftPullRequest be set to allow or ask or deny`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
         val input =
             """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
                 """{"command":"gh pr edit 5 -R github.com/owner/repo --body z"}}"""
@@ -108,7 +108,7 @@ class ConfigurationOptionsTest {
     @Test
     fun `should let editDraftRelease be set to allow or ask or deny`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_RELEASE)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_RELEASE)
         val input =
             """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
                 """{"command":"gh release edit v1.0.0 -R github.com/owner/repo --notes x"}}"""
@@ -144,20 +144,19 @@ class ConfigurationOptionsTest {
     }
 }
 
-private const val GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY = """#!/bin/sh
-echo "owner owner"
-"""
+private val GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY =
+    listOf(
+        GitHubAnswer(arguments = "*", output = "owner owner\n"),
+    )
 
-private const val GITHUB_WITH_A_DRAFT_PULL_REQUEST = """#!/bin/sh
-case "${'$'}1" in
-  pr) echo "OPEN true" ;;
-  *) echo "owner owner" ;;
-esac
-"""
+private val GITHUB_WITH_A_DRAFT_PULL_REQUEST =
+    listOf(
+        GitHubAnswer(arguments = "pr *", output = "OPEN true\n"),
+        GitHubAnswer(arguments = "*", output = "owner owner\n"),
+    )
 
-private const val GITHUB_WITH_A_DRAFT_RELEASE = """#!/bin/sh
-case "${'$'}1" in
-  release) echo true ;;
-  api) echo "HTTP/2.0 404 Not Found" ;;
-esac
-"""
+private val GITHUB_WITH_A_DRAFT_RELEASE =
+    listOf(
+        GitHubAnswer(arguments = "release *", output = "true\n"),
+        GitHubAnswer(arguments = "api *", output = "HTTP/2.0 404 Not Found\n"),
+    )

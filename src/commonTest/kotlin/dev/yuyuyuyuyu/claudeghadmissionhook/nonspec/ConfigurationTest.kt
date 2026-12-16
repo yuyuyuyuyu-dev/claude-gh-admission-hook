@@ -1,6 +1,7 @@
 package dev.yuyuyuyuyu.claudeghadmissionhook.nonspec
 
 import dev.yuyuyuyuyu.claudeghadmissionhook.spec.Sandbox
+import dev.yuyuyuyuyu.claudeghadmissionhook.spec.workingCopyOnANonDefaultBranch
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -29,13 +30,13 @@ class ConfigurationTest {
     @Test
     fun `should deny pushing a non-default branch when no configuration file exists`() {
         // Arrange
-        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+        val work = sandbox.workingCopyOnANonDefaultBranch()
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = bashPayload(command = "git push -u origin refs/heads/feature/x"),
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -50,13 +51,13 @@ class ConfigurationTest {
     fun `should deny a forced push when only pushing a non-default branch is allowed`() {
         // Arrange
         sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
-        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+        val work = sandbox.workingCopyOnANonDefaultBranch()
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = bashPayload(command = "git push --force-with-lease -u origin refs/heads/feature/x"),
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -71,15 +72,11 @@ class ConfigurationTest {
     fun `should deny a push that the git configuration forces when only pushing a non-default branch is allowed`() {
         // Arrange
         sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
-        val work =
-            sandbox.arrange(
-                script =
-                    REPOSITORY_ON_A_NON_DEFAULT_BRANCH +
-                        "git config remote.origin.push '+refs/heads/feature/x:refs/heads/feature/x'\n",
-            )
+        val work = sandbox.workingCopyOnANonDefaultBranch()
+        work.git("config", "remote.origin.push", "+refs/heads/feature/x:refs/heads/feature/x")
 
         // Act
-        val outcome = sandbox.respondTo(payload = bashPayload(command = "git push"), directory = work)
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "git push"), directory = work.path)
 
         // Assert
         assertEquals(expected = "deny", actual = outcome.decision)
@@ -92,7 +89,7 @@ class ConfigurationTest {
     @Test
     fun `should deny creating a draft pull request without asking GitHub when no configuration file exists`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_THAT_DOES_NOT_ANSWER)
+        sandbox.gitHub(answers = GITHUB_THAT_DOES_NOT_ANSWER)
 
         // Act
         val outcome =
@@ -111,7 +108,7 @@ class ConfigurationTest {
     @Test
     fun `should deny editing a draft pull request without asking GitHub when no configuration file exists`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_THAT_DOES_NOT_ANSWER)
+        sandbox.gitHub(answers = GITHUB_THAT_DOES_NOT_ANSWER)
 
         // Act
         val outcome =
@@ -146,7 +143,7 @@ class ConfigurationTest {
     @Test
     fun `should deny editing a draft release without asking GitHub when no configuration file exists`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_THAT_DOES_NOT_ANSWER)
+        sandbox.gitHub(answers = GITHUB_THAT_DOES_NOT_ANSWER)
 
         // Act
         val outcome =
@@ -182,7 +179,7 @@ class ConfigurationTest {
     fun `should let a draft pull request be created without asking when createDraftPullRequest is allowed`() {
         // Arrange
         sandbox.configure(configuration = """{"allow": ["createDraftPullRequest"]}""")
-        sandbox.gitHub(standIn = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
+        sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
 
         // Act
         val outcome =
@@ -198,7 +195,7 @@ class ConfigurationTest {
     fun `should deny a pull request in a repository of another user when createDraftPullRequest is allowed`() {
         // Arrange
         sandbox.configure(configuration = """{"allow": ["createDraftPullRequest"]}""")
-        sandbox.gitHub(standIn = GITHUB_WHERE_ANOTHER_USER_OWNS_THE_REPOSITORY)
+        sandbox.gitHub(answers = GITHUB_WHERE_ANOTHER_USER_OWNS_THE_REPOSITORY)
 
         // Act
         val outcome =
@@ -214,13 +211,13 @@ class ConfigurationTest {
     fun `should ask before pushing a non-default branch when pushToNonDefaultBranch is set to ask`() {
         // Arrange
         sandbox.configure(configuration = """{"ask": ["pushToNonDefaultBranch"]}""")
-        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+        val work = sandbox.workingCopyOnANonDefaultBranch()
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = bashPayload(command = "git push -u origin refs/heads/feature/x"),
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -237,13 +234,13 @@ class ConfigurationTest {
     fun `should let a forced push through without asking when forcePushToNonDefaultBranch is allowed`() {
         // Arrange
         sandbox.configure(configuration = """{"allow": ["forcePushToNonDefaultBranch"]}""")
-        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+        val work = sandbox.workingCopyOnANonDefaultBranch()
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = bashPayload(command = "git push --force-with-lease -u origin refs/heads/feature/x"),
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -422,15 +419,3 @@ class ConfigurationTest {
         assertFalse(actual = "release" in outcome.reason)
     }
 }
-
-private const val REPOSITORY_ON_A_NON_DEFAULT_BRANCH = """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-git switch --quiet -c feature/x
-echo a > a
-git add a
-git -c user.name=x -c user.email=x@example.com commit --quiet -m a
-"""

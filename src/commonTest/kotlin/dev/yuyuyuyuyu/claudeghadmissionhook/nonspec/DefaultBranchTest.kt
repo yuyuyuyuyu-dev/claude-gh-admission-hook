@@ -15,23 +15,13 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing the default branch while it is checked out`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-""",
-            )
+        val work = sandbox.workingCopyWithAnOrigin()
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push -u origin HEAD"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -48,25 +38,15 @@ git remote add origin ../remote.git
     @Test
     fun `should deny a push that names nothing while the default branch is checked out`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-git config branch.main.remote origin
-git config branch.main.merge refs/heads/main
-""",
-            )
+        val work = sandbox.workingCopyWithAnOrigin()
+        work.git("config", "branch.main.remote", "origin")
+        work.git("config", "branch.main.merge", "refs/heads/main")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -76,24 +56,14 @@ git config branch.main.merge refs/heads/main
     @Test
     fun `should deny pushing the default branch by its full name from another branch`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-git switch --quiet -c feature/x
-""",
-            )
+        val work = sandbox.workingCopyWithAnOrigin()
+        work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin refs/heads/main"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -103,24 +73,14 @@ git switch --quiet -c feature/x
     @Test
     fun `should deny pushing another branch to the default branch`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-git switch --quiet -c feature/x
-""",
-            )
+        val work = sandbox.workingCopyWithAnOrigin()
+        work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD:refs/heads/main"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -130,27 +90,17 @@ git switch --quiet -c feature/x
     @Test
     fun `should deny a push that names nothing when its upstream is the default branch`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-git switch --quiet -c feature/x
-git config push.default upstream
-git config branch.feature/x.remote origin
-git config branch.feature/x.merge refs/heads/main
-""",
-            )
+        val work = sandbox.workingCopyWithAnOrigin()
+        work.git("switch", "--quiet", "-c", "feature/x")
+        work.git("config", "push.default", "upstream")
+        work.git("config", "branch.feature/x.remote", "origin")
+        work.git("config", "branch.feature/x.merge", "refs/heads/main")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -160,25 +110,15 @@ git config branch.feature/x.merge refs/heads/main
     @Test
     fun `should deny a push that the git configuration maps to the default branch`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-git switch --quiet -c feature/x
-git config remote.origin.push 'refs/heads/feature/x:refs/heads/main'
-""",
-            )
+        val work = sandbox.workingCopyWithAnOrigin()
+        work.git("switch", "--quiet", "-c", "feature/x")
+        work.git("config", "remote.origin.push", "refs/heads/feature/x:refs/heads/main")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -188,25 +128,15 @@ git config remote.origin.push 'refs/heads/feature/x:refs/heads/main'
     @Test
     fun `should deny a push that the git configuration makes push every branch`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-git switch --quiet -c feature/x
-git config remote.origin.push 'refs/heads/*:refs/heads/*'
-""",
-            )
+        val work = sandbox.workingCopyWithAnOrigin()
+        work.git("switch", "--quiet", "-c", "feature/x")
+        work.git("config", "remote.origin.push", "refs/heads/*:refs/heads/*")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -216,25 +146,15 @@ git config remote.origin.push 'refs/heads/*:refs/heads/*'
     @Test
     fun `should deny a push that names nothing when the push default setting pushes every matching branch`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-git switch --quiet -c feature/x
-git config push.default matching
-""",
-            )
+        val work = sandbox.workingCopyWithAnOrigin()
+        work.git("switch", "--quiet", "-c", "feature/x")
+        work.git("config", "push.default", "matching")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -244,24 +164,14 @@ git config push.default matching
     @Test
     fun `should deny pushing every branch`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-git switch --quiet -c feature/x
-""",
-            )
+        val work = sandbox.workingCopyWithAnOrigin()
+        work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push --all origin"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -271,24 +181,14 @@ git switch --quiet -c feature/x
     @Test
     fun `should deny pushing HEAD while it is detached`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-git switch --quiet --detach
-""",
-            )
+        val work = sandbox.workingCopyWithAnOrigin()
+        work.git("switch", "--quiet", "--detach")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -304,24 +204,14 @@ git switch --quiet --detach
     @Test
     fun `should deny a push when the default branch of the remote cannot be looked up`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-git switch --quiet -c feature/x
-""",
-            )
+        val work = sandbox.workingCopyWithAnOrigin()
+        work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push nowhere HEAD"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -337,18 +227,8 @@ git switch --quiet -c feature/x
     @Test
     fun `should deny a push in a command that also switches the branch`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-git switch --quiet -c feature/x
-""",
-            )
+        val work = sandbox.workingCopyWithAnOrigin()
+        work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
@@ -356,7 +236,7 @@ git switch --quiet -c feature/x
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git switch main && git push origin """ +
                         """HEAD"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -374,18 +254,8 @@ git switch --quiet -c feature/x
     @Test
     fun `should deny a push in a command that also checks out a branch`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-git switch --quiet -c feature/x
-""",
-            )
+        val work = sandbox.workingCopyWithAnOrigin()
+        work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
@@ -393,7 +263,7 @@ git switch --quiet -c feature/x
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git checkout main && git push origin """ +
                         """HEAD"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -403,18 +273,8 @@ git switch --quiet -c feature/x
     @Test
     fun `should deny a push in a command that also renames the branch`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-git switch --quiet -c feature/x
-""",
-            )
+        val work = sandbox.workingCopyWithAnOrigin()
+        work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
@@ -422,7 +282,7 @@ git switch --quiet -c feature/x
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git branch -m main && git push origin """ +
                         """HEAD"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert
@@ -432,18 +292,8 @@ git switch --quiet -c feature/x
     @Test
     fun `should deny a push in a command that also checks out a pull request`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet --initial-branch=main work
-git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-git clone --quiet --bare work remote.git
-cd work
-git remote add origin ../remote.git
-git switch --quiet -c feature/x
-""",
-            )
+        val work = sandbox.workingCopyWithAnOrigin()
+        work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
@@ -451,7 +301,7 @@ git switch --quiet -c feature/x
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr checkout 5 && git push origin """ +
                         """HEAD"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert

@@ -151,13 +151,10 @@ class ConfigurationWriteTest {
     @Test
     fun `should ask before the configuration is edited where its folder is linked from`() {
         // Arrange
-        sandbox.arrange(
-            script =
-                """
-                mkdir -p dotfiles/hook home/.config
-                echo '{}' > dotfiles/hook/config.json
-                ln -s "${'$'}PWD/dotfiles/hook" home/.config/claude-gh-admission-hook
-                """.trimIndent(),
+        sandbox.write(path = "${sandbox.root}/dotfiles/hook/config.json", text = "{}\n")
+        sandbox.link(
+            path = "${sandbox.root}/home/.config/claude-gh-admission-hook",
+            target = "${sandbox.root}/dotfiles/hook",
         )
 
         // Act
@@ -174,13 +171,10 @@ class ConfigurationWriteTest {
     @Test
     fun `should ask before the configuration is edited where the configuration file is linked from`() {
         // Arrange
-        sandbox.arrange(
-            script =
-                """
-                mkdir -p dotfiles home/.config/claude-gh-admission-hook
-                echo '{}' > dotfiles/hook.json
-                ln -s "${'$'}PWD/dotfiles/hook.json" home/.config/claude-gh-admission-hook/config.json
-                """.trimIndent(),
+        sandbox.write(path = "${sandbox.root}/dotfiles/hook.json", text = "{}\n")
+        sandbox.link(
+            path = "${sandbox.root}/home/.config/claude-gh-admission-hook/config.json",
+            target = "${sandbox.root}/dotfiles/hook.json",
         )
 
         // Act
@@ -197,7 +191,10 @@ class ConfigurationWriteTest {
     fun `should ask before the configuration is edited through a link to its folder`() {
         // Arrange
         sandbox.configure(configuration = "{}")
-        sandbox.arrange(script = """ln -s "${'$'}PWD/home/.config/claude-gh-admission-hook" shortcut""")
+        sandbox.link(
+            path = "${sandbox.root}/shortcut",
+            target = "${sandbox.root}/home/.config/claude-gh-admission-hook",
+        )
 
         // Act
         val outcome =

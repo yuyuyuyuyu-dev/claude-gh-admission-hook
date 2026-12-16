@@ -1,96 +1,117 @@
 package dev.yuyuyuyuyu.claudeghadmissionhook.nonspec
 
-const val GITHUB_THAT_DOES_NOT_ANSWER = """#!/bin/sh
-exec sleep 60
-"""
+import dev.yuyuyuyuyu.claudeghadmissionhook.spec.GitHubAnswer
 
-const val GITHUB_WHERE_ANOTHER_USER_OWNS_THE_REPOSITORY = """#!/bin/sh
-case "${'$'}*" in
-  "api --hostname github.com graphql "*" owner=owner -f name=repo --jq "*) echo "user owner" ;;
-  *) echo "GraphQL: Could not resolve to a Repository." >&2; exit 1 ;;
-esac
-"""
+private const val OWNER_QUERY = "api --hostname github.com graphql * owner=owner -f name=repo --jq *"
+private const val PULL_REQUEST_FIVE = "pr view *github.com/owner/repo* -- 5"
+private const val UNTAGGED = "untagged-0123456789abcdef0123"
 
-const val GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY = """#!/bin/sh
-case "${'$'}*" in
-  "api --hostname github.com graphql "*" owner=owner -f name=repo --jq "*) echo "owner owner" ;;
-  *) echo "GraphQL: Could not resolve to a Repository." >&2; exit 1 ;;
-esac
-"""
+private val NO_SUCH_PULL_REQUEST =
+    GitHubAnswer(arguments = "*", error = "GraphQL: Could not resolve to a PullRequest.\n", exitCode = 1)
+private val NO_SUCH_RELEASE = GitHubAnswer(arguments = "*", error = "release not found\n", exitCode = 1)
+private val NOT_FOUND_BY_THE_API = GitHubAnswer(arguments = "api *", output = "HTTP/2.0 404 Not Found\n", exitCode = 1)
 
-const val GITHUB_WITH_A_CLOSED_DRAFT_PULL_REQUEST = """#!/bin/sh
-case "${'$'}*" in
-  "pr view "*github.com/owner/repo*" -- 5") echo "CLOSED true" ;;
-  *) echo "GraphQL: Could not resolve to a PullRequest." >&2; exit 1 ;;
-esac
-"""
+val GITHUB_THAT_DOES_NOT_ANSWER =
+    listOf(
+        GitHubAnswer(arguments = "*", delaySeconds = 60),
+    )
 
-const val GITHUB_WITH_A_DRAFT_AND_A_PUBLISHED_RELEASE_UNDER_ONE_TAG = """#!/bin/sh
-case "${'$'}*" in
-  "release view "*github.com/owner/repo*v1.0.0*) echo true ;;
-  "release view "*github.com/owner/repo*untagged-0123456789abcdef0123*) echo true ;;
-  "api "*github.com*repos/owner/repo/releases/tags/v1.0.0*) printf 'HTTP/2.0 200 OK\n\nfalse\n' ;;
-  "api "*github.com*repos/owner/repo/releases/tags/untagged-0123456789abcdef0123*) printf 'HTTP/2.0 200 OK\n\ntrue\n' ;;
-  "api "*github.com*"repos/owner/repo/releases") echo https://github.com/owner/repo/releases/tag/untagged-0123456789abcdef0123 ;;
-  "api "*) echo "HTTP/2.0 404 Not Found"; exit 1 ;;
-  *) echo "release not found" >&2; exit 1 ;;
-esac
-"""
+val GITHUB_WHERE_ANOTHER_USER_OWNS_THE_REPOSITORY =
+    listOf(
+        GitHubAnswer(arguments = OWNER_QUERY, output = "user owner\n"),
+        GitHubAnswer(arguments = "*", error = "GraphQL: Could not resolve to a Repository.\n", exitCode = 1),
+    )
 
-const val GITHUB_WITH_A_DRAFT_NAMED_UNTAGGED = """#!/bin/sh
-case "${'$'}*" in
-  "release view "*github.com/owner/repo*untagged-0123456789abcdef0123*) echo true ;;
-  "api "*github.com*repos/owner/repo/releases/tags/untagged-0123456789abcdef0123*) printf 'HTTP/2.0 200 OK\n\ntrue\n' ;;
-  "api "*) echo "HTTP/2.0 404 Not Found"; exit 1 ;;
-  *) echo "release not found" >&2; exit 1 ;;
-esac
-"""
+val GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY =
+    listOf(
+        GitHubAnswer(arguments = OWNER_QUERY, output = "owner owner\n"),
+        GitHubAnswer(arguments = "*", error = "GraphQL: Could not resolve to a Repository.\n", exitCode = 1),
+    )
 
-const val GITHUB_WITH_A_DRAFT_PULL_REQUEST = """#!/bin/sh
-case "${'$'}*" in
-  "pr view "*github.com/owner/repo*" -- 5") echo "OPEN true" ;;
-  "api --hostname github.com graphql "*" owner=owner -f name=repo --jq "*) echo "owner owner" ;;
-  *) echo "GraphQL: Could not resolve to a PullRequest." >&2; exit 1 ;;
-esac
-"""
+val GITHUB_WITH_A_CLOSED_DRAFT_PULL_REQUEST =
+    listOf(
+        GitHubAnswer(arguments = PULL_REQUEST_FIVE, output = "CLOSED true\n"),
+        NO_SUCH_PULL_REQUEST,
+    )
 
-const val GITHUB_WITH_A_DRAFT_PULL_REQUEST_IN_ANOTHER_USERS_REPOSITORY = """#!/bin/sh
-case "${'$'}*" in
-  "pr view "*github.com/owner/repo*" -- 5") echo "OPEN true" ;;
-  "api --hostname github.com graphql "*" owner=owner -f name=repo --jq "*) echo "user owner" ;;
-  *) echo "GraphQL: Could not resolve to a PullRequest." >&2; exit 1 ;;
-esac
-"""
+val GITHUB_WITH_A_DRAFT_AND_A_PUBLISHED_RELEASE_UNDER_ONE_TAG =
+    listOf(
+        GitHubAnswer(arguments = "release view *github.com/owner/repo*v1.0.0*", output = "true\n"),
+        GitHubAnswer(arguments = "release view *github.com/owner/repo*$UNTAGGED*", output = "true\n"),
+        GitHubAnswer(
+            arguments = "api *github.com*repos/owner/repo/releases/tags/v1.0.0*",
+            output = foundByTheApi(body = "false"),
+        ),
+        GitHubAnswer(
+            arguments = "api *github.com*repos/owner/repo/releases/tags/$UNTAGGED*",
+            output = foundByTheApi(body = "true"),
+        ),
+        GitHubAnswer(
+            arguments = "api *github.com*repos/owner/repo/releases",
+            output = "https://github.com/owner/repo/releases/tag/$UNTAGGED\n",
+        ),
+        NOT_FOUND_BY_THE_API,
+        NO_SUCH_RELEASE,
+    )
 
-const val GITHUB_WITH_A_DRAFT_RELEASE = """#!/bin/sh
-case "${'$'}*" in
-  "release view "*github.com/owner/repo*v1.0.0*) echo true ;;
-  "api "*) echo "HTTP/2.0 404 Not Found"; exit 1 ;;
-  *) echo "release not found" >&2; exit 1 ;;
-esac
-"""
+val GITHUB_WITH_A_DRAFT_NAMED_UNTAGGED =
+    listOf(
+        GitHubAnswer(arguments = "release view *github.com/owner/repo*$UNTAGGED*", output = "true\n"),
+        GitHubAnswer(
+            arguments = "api *github.com*repos/owner/repo/releases/tags/$UNTAGGED*",
+            output = foundByTheApi(body = "true"),
+        ),
+        NOT_FOUND_BY_THE_API,
+        NO_SUCH_RELEASE,
+    )
 
-const val GITHUB_WITH_A_PUBLISHED_RELEASE = """#!/bin/sh
-case "${'$'}*" in
-  "release view "*github.com/owner/repo*v1.0.0*) echo false ;;
-  *) echo "release not found" >&2; exit 1 ;;
-esac
-"""
+val GITHUB_WITH_A_DRAFT_PULL_REQUEST =
+    listOf(
+        GitHubAnswer(arguments = PULL_REQUEST_FIVE, output = "OPEN true\n"),
+        GitHubAnswer(arguments = OWNER_QUERY, output = "owner owner\n"),
+        NO_SUCH_PULL_REQUEST,
+    )
 
-const val GITHUB_WITH_A_PUBLISHED_RELEASE_AND_A_DRAFT_UNDER_ITS_TAG = """#!/bin/sh
-case "${'$'}*" in
-  "release view "*github.com/owner/repo*v1.0.0*) echo false ;;
-  "release view "*github.com/owner/repo*untagged-0123456789abcdef0123*) echo true ;;
-  "api "*github.com*repos/owner/repo/releases/tags/untagged-0123456789abcdef0123*) printf 'HTTP/2.0 200 OK\n\ntrue\n' ;;
-  "api "*github.com*"repos/owner/repo/releases") echo https://github.com/owner/repo/releases/tag/untagged-0123456789abcdef0123 ;;
-  "api "*) echo "HTTP/2.0 404 Not Found"; exit 1 ;;
-  *) echo "release not found" >&2; exit 1 ;;
-esac
-"""
+val GITHUB_WITH_A_DRAFT_PULL_REQUEST_IN_ANOTHER_USERS_REPOSITORY =
+    listOf(
+        GitHubAnswer(arguments = PULL_REQUEST_FIVE, output = "OPEN true\n"),
+        GitHubAnswer(arguments = OWNER_QUERY, output = "user owner\n"),
+        NO_SUCH_PULL_REQUEST,
+    )
 
-const val GITHUB_WITH_A_PULL_REQUEST_READY_FOR_REVIEW = """#!/bin/sh
-case "${'$'}*" in
-  "pr view "*github.com/owner/repo*" -- 5") echo "OPEN false" ;;
-  *) echo "GraphQL: Could not resolve to a PullRequest." >&2; exit 1 ;;
-esac
-"""
+val GITHUB_WITH_A_DRAFT_RELEASE =
+    listOf(
+        GitHubAnswer(arguments = "release view *github.com/owner/repo*v1.0.0*", output = "true\n"),
+        NOT_FOUND_BY_THE_API,
+        NO_SUCH_RELEASE,
+    )
+
+val GITHUB_WITH_A_PUBLISHED_RELEASE =
+    listOf(
+        GitHubAnswer(arguments = "release view *github.com/owner/repo*v1.0.0*", output = "false\n"),
+        NO_SUCH_RELEASE,
+    )
+
+val GITHUB_WITH_A_PUBLISHED_RELEASE_AND_A_DRAFT_UNDER_ITS_TAG =
+    listOf(
+        GitHubAnswer(arguments = "release view *github.com/owner/repo*v1.0.0*", output = "false\n"),
+        GitHubAnswer(arguments = "release view *github.com/owner/repo*$UNTAGGED*", output = "true\n"),
+        GitHubAnswer(
+            arguments = "api *github.com*repos/owner/repo/releases/tags/$UNTAGGED*",
+            output = foundByTheApi(body = "true"),
+        ),
+        GitHubAnswer(
+            arguments = "api *github.com*repos/owner/repo/releases",
+            output = "https://github.com/owner/repo/releases/tag/$UNTAGGED\n",
+        ),
+        NOT_FOUND_BY_THE_API,
+        NO_SUCH_RELEASE,
+    )
+
+val GITHUB_WITH_A_PULL_REQUEST_READY_FOR_REVIEW =
+    listOf(
+        GitHubAnswer(arguments = PULL_REQUEST_FIVE, output = "OPEN false\n"),
+        NO_SUCH_PULL_REQUEST,
+    )
+
+private fun foundByTheApi(body: String) = listOf("HTTP/2.0 200 OK", "", body, "").joinToString(separator = "\n")

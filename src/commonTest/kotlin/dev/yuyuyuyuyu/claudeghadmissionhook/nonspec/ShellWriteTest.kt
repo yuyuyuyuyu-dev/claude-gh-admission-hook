@@ -433,13 +433,7 @@ class ShellWriteTest {
     @Test
     fun `should deny a push when a global flag sets the git configuration from a variable this hook cannot see`() {
         // Arrange
-        val work =
-            sandbox.arrange(
-                script =
-                    """
-git init --quiet
-""",
-            )
+        val work = sandbox.workingCopy()
 
         // Act
         val outcome =
@@ -447,7 +441,7 @@ git init --quiet
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"SETTING=true git --config-env """ +
                         """push.followTags=SETTING push origin HEAD"}}""",
-                directory = work,
+                directory = work.path,
             )
 
         // Assert

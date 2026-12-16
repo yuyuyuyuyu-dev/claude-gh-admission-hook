@@ -15,7 +15,7 @@ class PullRequestEditTest {
     @Test
     fun `should ask when the edit changes the title`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
 
         // Act
         val outcome =
@@ -32,7 +32,7 @@ class PullRequestEditTest {
     @Test
     fun `should ask when the body comes from a quoted command substitution`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
 
         // Act
         val outcome =
@@ -49,7 +49,7 @@ class PullRequestEditTest {
     @Test
     fun `should ask when the edit is hidden in a nested shell`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
 
         // Act
         val outcome =
@@ -66,7 +66,7 @@ class PullRequestEditTest {
     @Test
     fun `should ask when the repository is named before the subcommand`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
 
         // Act
         val outcome =
@@ -83,7 +83,7 @@ class PullRequestEditTest {
     @Test
     fun `should ask when a redirection follows the command`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
 
         // Act
         val outcome =
@@ -100,7 +100,7 @@ class PullRequestEditTest {
     @Test
     fun `should deny editing a draft pull request in a repository owned by another user`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST_IN_ANOTHER_USERS_REPOSITORY)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST_IN_ANOTHER_USERS_REPOSITORY)
 
         // Act
         val outcome =
@@ -123,7 +123,7 @@ class PullRequestEditTest {
     @Test
     fun `should deny editing a pull request that is ready for review`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_PULL_REQUEST_READY_FOR_REVIEW)
+        sandbox.gitHub(answers = GITHUB_WITH_A_PULL_REQUEST_READY_FOR_REVIEW)
 
         // Act
         val outcome =
@@ -140,7 +140,7 @@ class PullRequestEditTest {
     @Test
     fun `should deny editing a draft pull request that is closed`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_CLOSED_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_CLOSED_DRAFT_PULL_REQUEST)
 
         // Act
         val outcome =
@@ -161,7 +161,7 @@ class PullRequestEditTest {
     @Test
     fun `should deny rather than wait when GitHub does not answer`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_THAT_DOES_NOT_ANSWER)
+        sandbox.gitHub(answers = GITHUB_THAT_DOES_NOT_ANSWER)
 
         // Act
         val outcome =
@@ -178,7 +178,7 @@ class PullRequestEditTest {
     @Test
     fun `should deny when the pull request is not named by its number`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
 
         // Act
         val outcome =
@@ -195,7 +195,7 @@ class PullRequestEditTest {
     @Test
     fun `should deny when the repository is not named`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
 
         // Act
         val outcome =
@@ -210,7 +210,7 @@ class PullRequestEditTest {
     @Test
     fun `should deny when the repository is named without its host`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
 
         // Act
         val outcome =
@@ -225,7 +225,7 @@ class PullRequestEditTest {
     @Test
     fun `should say how to name in full a repository named without its host`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
 
         // Act
         val outcome =
@@ -243,7 +243,7 @@ class PullRequestEditTest {
     @Test
     fun `should deny when a flag ahead of the subcommand would make gh run another one`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
 
         // Act
         val outcome =
@@ -260,7 +260,7 @@ class PullRequestEditTest {
     @Test
     fun `should deny when a comment follows the command`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
 
         // Act
         val outcome =
@@ -277,7 +277,7 @@ class PullRequestEditTest {
     @Test
     fun `should deny when an unquoted expansion could turn into further flags`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
 
         // Act
         val outcome =
@@ -294,7 +294,7 @@ class PullRequestEditTest {
     @Test
     fun `should deny a flag GitHub has not shipped yet`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
 
         // Act
         val outcome =
@@ -311,7 +311,7 @@ class PullRequestEditTest {
     @Test
     fun `should deny editing a pull request it cannot find`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
         val payload =
             bashPayload(command = "gh pr edit 999999999 -R github.com/owner/repo --body z")
 
@@ -331,7 +331,7 @@ class PullRequestEditTest {
     @Test
     fun `should ask about the edit a denial gives when the pull request is named by its URL`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
         val denial =
             sandbox.respondTo(
                 payload =
@@ -349,7 +349,7 @@ class PullRequestEditTest {
     @Test
     fun `should ask about the edit a denial gives when the number of the pull request follows a hash`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
         val denial =
             sandbox.respondTo(
                 payload =

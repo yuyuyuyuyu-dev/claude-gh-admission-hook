@@ -19,9 +19,9 @@ class ConfigurationLocationTest {
             path = "${sandbox.root}/home/.config/claude-gh-admission-hook/config.json",
             text = """{"allow": ["pushToNonDefaultBranch"]}""",
         )
-        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+        val work = sandbox.workingCopyOnANonDefaultBranch()
         val input =
-            """{"cwd":"$work","tool_name":"Bash","tool_input":""" +
+            """{"cwd":"${work.path}","tool_name":"Bash","tool_input":""" +
                 """{"command":"git push -u origin refs/heads/feature/x"}}"""
 
         // Act
@@ -39,9 +39,9 @@ class ConfigurationLocationTest {
             path = "${sandbox.root}/xdg/claude-gh-admission-hook/config.json",
             text = """{"allow": ["pushToNonDefaultBranch"]}""",
         )
-        val work = sandbox.arrange(script = REPOSITORY_ON_A_NON_DEFAULT_BRANCH)
+        val work = sandbox.workingCopyOnANonDefaultBranch()
         val input =
-            """{"cwd":"$work","tool_name":"Bash","tool_input":""" +
+            """{"cwd":"${work.path}","tool_name":"Bash","tool_input":""" +
                 """{"command":"git push -u origin refs/heads/feature/x"}}"""
 
         // Act

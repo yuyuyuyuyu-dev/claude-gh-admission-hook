@@ -15,7 +15,7 @@ class PullRequestCreateTest {
     @Test
     fun `should ask when the draft flag is given in its short form`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
+        sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
 
         // Act
         val outcome =
@@ -32,7 +32,7 @@ class PullRequestCreateTest {
     @Test
     fun `should ask when the body comes from a quoted command substitution`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
+        sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
 
         // Act
         val outcome =
@@ -49,7 +49,7 @@ class PullRequestCreateTest {
     @Test
     fun `should ask when the creation is hidden in a nested shell`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
+        sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
 
         // Act
         val outcome =
@@ -66,7 +66,7 @@ class PullRequestCreateTest {
     @Test
     fun `should ask when the repository is named before the subcommand`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
+        sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
 
         // Act
         val outcome =
@@ -83,7 +83,7 @@ class PullRequestCreateTest {
     @Test
     fun `should ask when a redirection follows the command`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
+        sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
 
         // Act
         val outcome =
@@ -100,7 +100,7 @@ class PullRequestCreateTest {
     @Test
     fun `should deny when the repository is owned by another user like the one a fork was made from`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WHERE_ANOTHER_USER_OWNS_THE_REPOSITORY)
+        sandbox.gitHub(answers = GITHUB_WHERE_ANOTHER_USER_OWNS_THE_REPOSITORY)
 
         // Act
         val outcome =
@@ -123,7 +123,7 @@ class PullRequestCreateTest {
     @Test
     fun `should deny when the repository is not named`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
+        sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
 
         // Act
         val outcome =
@@ -138,7 +138,7 @@ class PullRequestCreateTest {
     @Test
     fun `should deny when the repository is named without its host`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
+        sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
 
         // Act
         val outcome =
@@ -159,7 +159,7 @@ class PullRequestCreateTest {
     @Test
     fun `should deny rather than wait when GitHub does not answer`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_THAT_DOES_NOT_ANSWER)
+        sandbox.gitHub(answers = GITHUB_THAT_DOES_NOT_ANSWER)
 
         // Act
         val outcome =
@@ -317,7 +317,7 @@ class PullRequestCreateTest {
     @Test
     fun `should deny when the repository is named by an expansion`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
+        sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
         sandbox.environment(name = "REPO", value = "github.com/owner/repo")
         val payload =
             bashPayload(command = """gh pr create -R "\${'$'}REPO" --draft --title x""")

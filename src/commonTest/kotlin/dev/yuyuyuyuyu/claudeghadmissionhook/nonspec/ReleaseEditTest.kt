@@ -15,7 +15,7 @@ class ReleaseEditTest {
     @Test
     fun `should ask when the edit is hidden in a nested shell`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_RELEASE)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_RELEASE)
 
         // Act
         val outcome =
@@ -32,7 +32,7 @@ class ReleaseEditTest {
     @Test
     fun `should ask when the repository is named before the subcommand`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_RELEASE)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_RELEASE)
 
         // Act
         val outcome =
@@ -49,7 +49,7 @@ class ReleaseEditTest {
     @Test
     fun `should ask when a redirection follows the command`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_RELEASE)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_RELEASE)
 
         // Act
         val outcome =
@@ -66,7 +66,7 @@ class ReleaseEditTest {
     @Test
     fun `should ask when the draft is named by the name GitHub gives it`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_NAMED_UNTAGGED)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_NAMED_UNTAGGED)
 
         // Act
         val outcome =
@@ -83,7 +83,7 @@ class ReleaseEditTest {
     @Test
     fun `should deny editing a published release`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_PUBLISHED_RELEASE)
+        sandbox.gitHub(answers = GITHUB_WITH_A_PUBLISHED_RELEASE)
 
         // Act
         val outcome =
@@ -104,7 +104,7 @@ class ReleaseEditTest {
     @Test
     fun `should deny when a published release shares the tag of the draft`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_AND_A_PUBLISHED_RELEASE_UNDER_ONE_TAG)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_AND_A_PUBLISHED_RELEASE_UNDER_ONE_TAG)
 
         // Act
         val outcome =
@@ -121,7 +121,7 @@ class ReleaseEditTest {
     @Test
     fun `should name the draft by the name GitHub gives it when a published release shares its tag`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_AND_A_PUBLISHED_RELEASE_UNDER_ONE_TAG)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_AND_A_PUBLISHED_RELEASE_UNDER_ONE_TAG)
 
         // Act
         val outcome =
@@ -143,7 +143,7 @@ class ReleaseEditTest {
     @Test
     fun `should deny rather than wait when GitHub does not answer`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_THAT_DOES_NOT_ANSWER)
+        sandbox.gitHub(answers = GITHUB_THAT_DOES_NOT_ANSWER)
 
         // Act
         val outcome =
@@ -160,7 +160,7 @@ class ReleaseEditTest {
     @Test
     fun `should deny publishing the draft`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_RELEASE)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_RELEASE)
 
         // Act
         val outcome =
@@ -177,7 +177,7 @@ class ReleaseEditTest {
     @Test
     fun `should deny when the repository is not named`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_RELEASE)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_RELEASE)
 
         // Act
         val outcome =
@@ -192,7 +192,7 @@ class ReleaseEditTest {
     @Test
     fun `should deny when the repository is named without its host`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_RELEASE)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_RELEASE)
 
         // Act
         val outcome =
@@ -209,7 +209,7 @@ class ReleaseEditTest {
     @Test
     fun `should say how to name in full a repository given by its URL`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_RELEASE)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_RELEASE)
 
         // Act
         val outcome =
@@ -229,7 +229,7 @@ class ReleaseEditTest {
     @Test
     fun `should deny when the tag comes out of an expansion`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_RELEASE)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_RELEASE)
 
         // Act
         val outcome =
@@ -246,7 +246,7 @@ class ReleaseEditTest {
     @Test
     fun `should deny a flag GitHub has not shipped yet`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_RELEASE)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_RELEASE)
 
         // Act
         val outcome =
@@ -263,7 +263,7 @@ class ReleaseEditTest {
     @Test
     fun `should say how to edit a draft that shares the tag of a published release`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_PUBLISHED_RELEASE_AND_A_DRAFT_UNDER_ITS_TAG)
+        sandbox.gitHub(answers = GITHUB_WITH_A_PUBLISHED_RELEASE_AND_A_DRAFT_UNDER_ITS_TAG)
         val denial =
             sandbox.respondTo(
                 payload =
@@ -281,7 +281,7 @@ class ReleaseEditTest {
     @Test
     fun `should deny editing a release it cannot find`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_RELEASE)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_RELEASE)
         val payload =
             bashPayload(command = "gh release edit no-such-release -R github.com/owner/repo --notes x")
 
@@ -301,7 +301,7 @@ class ReleaseEditTest {
     @Test
     fun `should ask about the edit a denial gives when a published release shares the tag of the draft`() {
         // Arrange
-        sandbox.gitHub(standIn = GITHUB_WITH_A_DRAFT_AND_A_PUBLISHED_RELEASE_UNDER_ONE_TAG)
+        sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_AND_A_PUBLISHED_RELEASE_UNDER_ONE_TAG)
         val denial =
             sandbox.respondTo(
                 payload =
