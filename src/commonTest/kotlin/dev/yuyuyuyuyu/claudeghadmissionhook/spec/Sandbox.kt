@@ -33,19 +33,31 @@ private const val OVERWRITE_EXISTING_VALUE = 1
 private const val GIT_PATIENCE_MILLISECONDS = 60_000
 
 @OptIn(ExperimentalForeignApi::class)
-class Sandbox {
+class Sandbox(
+    repository: InitialRepository? = null,
+) : AutoCloseable {
     private val saved = mutableMapOf<String, String?>()
     private val originalPath = getenv("PATH")?.toKString().orEmpty()
     val root = createRoot()
     private val home = "$root/home"
     private val standIns = "$root/stand-ins"
-    private var repository: String? = null
+    private val repositoryFolder = repository?.let { "$root/work" }
+
+    val repositoryPath: String
+        get() = repositoryFolder ?: fail(message = "The sandbox was made without a repository.")
 
     init {
-        environment(name = "HOME", value = home)
-        environment(name = "XDG_CONFIG_HOME", value = null)
-        environment(name = "GIT_CONFIG_NOSYSTEM", value = "1")
-        environment(name = "PATH", value = "$standIns:$originalPath")
+        var ready = false
+        try {
+            environment(name = "HOME", value = home)
+            environment(name = "XDG_CONFIG_HOME", value = null)
+            environment(name = "GIT_CONFIG_NOSYSTEM", value = "1")
+            environment(name = "PATH", value = "$standIns:$originalPath")
+            repository?.let { prepare(repository = it) }
+            ready = true
+        } finally {
+            if (!ready) close()
+        }
     }
 
     fun environment(
@@ -83,30 +95,6 @@ class Sandbox {
         "$standIns/gh".toFile().chmod2(mode = "755")
     }
 
-    val repositoryPath: String
-        get() = repository ?: fail(message = "The sandbox has no repository yet.")
-
-    fun createRepository(name: String? = null) {
-        runGit(directory = root, arguments = listOfNotNull("init", "--quiet", name))
-        holdRepository(path = if (name == null) root else "$root/$name")
-    }
-
-    fun createRepositoryWithAnOrigin() {
-        runGit(directory = root, arguments = listOf("init", "--quiet", "--initial-branch=main", "work"))
-        holdRepository(path = "$root/work")
-        commit(message = "x", allowEmpty = true)
-        runGit(directory = root, arguments = listOf("clone", "--quiet", "--bare", "work", "remote.git"))
-        git("remote", "add", "origin", "../remote.git")
-    }
-
-    fun createRepositoryOnANonDefaultBranch() {
-        createRepositoryWithAnOrigin()
-        git("switch", "--quiet", "-c", "feature/x")
-        write(path = "$repositoryPath/a", text = "a\n")
-        git("add", "a")
-        commit(message = "a")
-    }
-
     fun git(vararg arguments: String): String = runGit(directory = repositoryPath, arguments = arguments.toList())
 
     fun commit(
@@ -117,16 +105,28 @@ class Sandbox {
         git("commit", *options.toTypedArray())
     }
 
-    fun close() {
+    override fun close() {
         for ((name, value) in saved) {
             changeVariable(name = name, value = value)
         }
         deleteTree(path = root)
     }
 
-    private fun holdRepository(path: String) {
-        if (repository != null) fail(message = "The sandbox already has a repository at $repository.")
-        repository = path
+    private fun prepare(repository: InitialRepository) {
+        if (repository == InitialRepository.EMPTY) {
+            runGit(directory = root, arguments = listOf("init", "--quiet", "work"))
+            return
+        }
+        runGit(directory = root, arguments = listOf("init", "--quiet", "--initial-branch=main", "work"))
+        commit(message = "x", allowEmpty = true)
+        runGit(directory = root, arguments = listOf("clone", "--quiet", "--bare", "work", "remote.git"))
+        git("remote", "add", "origin", "../remote.git")
+        if (repository == InitialRepository.ON_A_NON_DEFAULT_BRANCH) {
+            git("switch", "--quiet", "-c", "feature/x")
+            write(path = "$repositoryPath/a", text = "a\n")
+            git("add", "a")
+            commit(message = "a")
+        }
     }
 
     private fun changeVariable(
