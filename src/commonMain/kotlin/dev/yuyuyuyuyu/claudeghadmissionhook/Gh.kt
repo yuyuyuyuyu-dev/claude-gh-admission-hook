@@ -161,7 +161,7 @@ private class SubcommandReader(
         path = (path + value).let { extended -> extended.singleOrNull()?.let { GH_ALIASES[it] } ?: extended }
         val command = exceptionalCommand(path)
         when {
-            command != null -> settle(checkExceptional(command, args))
+            command != null -> settle(Verdict.Writes(command.write, checkExceptional(command, args)))
             path == AUTH_STATUS -> settle(checkAuthStatus())
             path == PR_CHECKOUT -> settle(SWITCHED_BY_CHECKOUT)
             path in READ_GH_COMMANDS -> settle(null)

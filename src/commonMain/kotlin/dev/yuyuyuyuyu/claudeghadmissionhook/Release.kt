@@ -43,10 +43,9 @@ private fun judgeTwin(release: Release): Verdict {
                     },
             )
         } else {
-            Verdict.Ask(
-                "Release $tag in $repository is a draft, and no published release shares its tag. Editing a " +
-                    "draft release is one of the few writes this hook allows, so it needs the user to approve " +
-                    "it rather than being denied.",
+            Verdict.Exempted(
+                Write.EDIT_DRAFT_RELEASE,
+                "Release $tag in $repository is a draft, and no published release shares its tag.",
             )
         }
     } catch (unanswered: Unanswered) {

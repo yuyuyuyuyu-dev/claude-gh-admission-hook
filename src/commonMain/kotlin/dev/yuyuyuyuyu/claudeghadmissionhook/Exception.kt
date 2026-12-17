@@ -13,6 +13,7 @@ private val REPOSITORY_URL = Regex("""^https?://([A-Za-z0-9.-]+)/([A-Za-z0-9._-]
 private val PULL_REQUEST_URL = Regex("""^(https?://[^/]+/[^/]+/[^/]+)/pull/([1-9][0-9]{0,8})(?:[/?#].*)?\z""")
 
 class ExceptionalCommand(
+    val write: Write,
     val path: List<String>,
     val valueFlags: List<String>,
     val boolFlags: List<String>,
@@ -22,6 +23,7 @@ class ExceptionalCommand(
 private val COMMANDS =
     listOf(
         ExceptionalCommand(
+            write = Write.CREATE_DRAFT_PULL_REQUEST,
             path = listOf("pr", "create"),
             valueFlags =
                 listOf(
@@ -72,6 +74,7 @@ private val COMMANDS =
             judge = ::createdPullRequest,
         ),
         ExceptionalCommand(
+            write = Write.EDIT_DRAFT_PULL_REQUEST,
             path = listOf("pr", "edit"),
             valueFlags =
                 listOf(
@@ -101,6 +104,7 @@ private val COMMANDS =
             judge = ::editedPullRequest,
         ),
         ExceptionalCommand(
+            write = Write.CREATE_DRAFT_RELEASE,
             path = listOf("release", "create"),
             valueFlags =
                 listOf(
@@ -133,6 +137,7 @@ private val COMMANDS =
             judge = ::createdRelease,
         ),
         ExceptionalCommand(
+            write = Write.EDIT_DRAFT_RELEASE,
             path = listOf("release", "edit"),
             valueFlags =
                 listOf(
@@ -460,10 +465,7 @@ private fun inFull(url: String): String? {
 
 private fun createdRelease(arguments: Arguments) =
     if (arguments.draft == true) {
-        Verdict.Ask(
-            "`gh release create` would save a draft release. That is one of the few writes this hook allows, so " +
-                "it needs the user to approve it rather than being denied.",
-        )
+        Verdict.Exempted(Write.CREATE_DRAFT_RELEASE, "`gh release create` would save a draft release.")
     } else {
         Verdict.Deny(
             "`gh release create` would publish a release, because --draft is not in effect. Only a draft release " +

@@ -60,15 +60,17 @@ private fun checkFed(
     check: (List<Token>) -> Verdict?,
 ): Verdict? {
     val written = check(args)
-    val deniedWithMore = written !is Verdict.Deny && check(args + unseen()) is Verdict.Deny
-    return if (deniedWithMore) {
+    val deniedWithMore = !denies(written) && denies(check(args + unseen()))
+    val denial =
         Verdict.Deny(
             "This $name command is run through xargs or parallel, which adds arguments that this hook " +
                 "cannot see, and they could turn it into a write. Give $name all of its arguments on the " +
                 "command line itself.",
         )
-    } else {
-        written
+    return when {
+        !deniedWithMore -> written
+        written is Verdict.Writes -> Verdict.Writes(written.write, denial)
+        else -> denial
     }
 }
 

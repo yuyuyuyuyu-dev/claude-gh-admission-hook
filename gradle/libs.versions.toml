@@ -9,6 +9,7 @@ version-catalog-update = "1.1.2"
 
 [libraries]
 kmp-process = { module = "io.matthewnelson.kmp-process:process", version.ref = "kmp-process" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlintCli" }
 
