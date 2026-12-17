@@ -26,6 +26,8 @@ import platform.posix.unlink
 import platform.posix.unsetenv
 import kotlin.test.fail
 
+private const val OVERWRITE_EXISTING_VALUE = 1
+
 @OptIn(ExperimentalForeignApi::class)
 class Sandbox {
     private val saved = mutableMapOf<String, String?>()
@@ -46,7 +48,7 @@ class Sandbox {
         value: String?,
     ) {
         if (name !in saved) saved[name] = getenv(name)?.toKString()
-        if (value == null) unsetenv(name) else setenv(name, value, 1)
+        changeVariable(name = name, value = value)
     }
 
     fun configure(configuration: String) {
@@ -90,9 +92,17 @@ class Sandbox {
 
     fun close() {
         for ((name, value) in saved) {
-            if (value == null) unsetenv(name) else setenv(name, value, 1)
+            changeVariable(name = name, value = value)
         }
         deleteTree(path = root)
+    }
+
+    private fun changeVariable(
+        name: String,
+        value: String?,
+    ) {
+        val result = if (value == null) unsetenv(name) else setenv(name, value, OVERWRITE_EXISTING_VALUE)
+        if (result != 0) fail(message = "The environment variable $name could not be changed.")
     }
 
     private fun createRoot(): String {
