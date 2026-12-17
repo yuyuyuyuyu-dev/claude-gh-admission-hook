@@ -29,7 +29,7 @@ class ConfigurationTest {
     @Test
     fun `should deny pushing a non-default branch when no configuration file exists`() {
         // Arrange
-        val work = sandbox.workingCopyOnANonDefaultBranch()
+        val work = sandbox.repositoryOnANonDefaultBranch()
 
         // Act
         val outcome =
@@ -50,7 +50,7 @@ class ConfigurationTest {
     fun `should deny a forced push when only pushing a non-default branch is allowed`() {
         // Arrange
         sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
-        val work = sandbox.workingCopyOnANonDefaultBranch()
+        val work = sandbox.repositoryOnANonDefaultBranch()
 
         // Act
         val outcome =
@@ -71,7 +71,7 @@ class ConfigurationTest {
     fun `should deny a push that the git configuration forces when only pushing a non-default branch is allowed`() {
         // Arrange
         sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
-        val work = sandbox.workingCopyOnANonDefaultBranch()
+        val work = sandbox.repositoryOnANonDefaultBranch()
         work.git("config", "remote.origin.push", "+refs/heads/feature/x:refs/heads/feature/x")
 
         // Act
@@ -210,7 +210,7 @@ class ConfigurationTest {
     fun `should ask before pushing a non-default branch when pushToNonDefaultBranch is set to ask`() {
         // Arrange
         sandbox.configure(configuration = """{"ask": ["pushToNonDefaultBranch"]}""")
-        val work = sandbox.workingCopyOnANonDefaultBranch()
+        val work = sandbox.repositoryOnANonDefaultBranch()
 
         // Act
         val outcome =
@@ -233,7 +233,7 @@ class ConfigurationTest {
     fun `should let a forced push through without asking when forcePushToNonDefaultBranch is allowed`() {
         // Arrange
         sandbox.configure(configuration = """{"allow": ["forcePushToNonDefaultBranch"]}""")
-        val work = sandbox.workingCopyOnANonDefaultBranch()
+        val work = sandbox.repositoryOnANonDefaultBranch()
 
         // Act
         val outcome =

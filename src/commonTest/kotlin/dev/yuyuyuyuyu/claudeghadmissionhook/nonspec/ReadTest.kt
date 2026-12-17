@@ -156,7 +156,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -291,7 +291,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed by its full name`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -308,7 +308,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed to a branch named in full`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -327,7 +327,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed when a push option comes before the remote`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -344,7 +344,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed when the git configuration keeps tags from following`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
         work.git("config", "push.followTags", "false")
 
@@ -362,7 +362,7 @@ class ReadTest {
     @Test
     fun `should let a push that names nothing through when the git configuration makes that a branch refspec`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
         work.git("config", "remote.origin.push", "refs/heads/feature/x:refs/heads/feature/x")
 
@@ -380,7 +380,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed in a command that only reads the git configuration`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -471,7 +471,7 @@ class ReadTest {
     @Test
     fun `should let a git command through that git does not ship and no alias defines`() {
         // Arrange
-        val work = sandbox.workingCopy()
+        val work = sandbox.repository()
 
         // Act
         val outcome =
@@ -565,7 +565,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed in a command that reads one git setting`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -584,7 +584,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed after a search for a message that names a git configuration file`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act

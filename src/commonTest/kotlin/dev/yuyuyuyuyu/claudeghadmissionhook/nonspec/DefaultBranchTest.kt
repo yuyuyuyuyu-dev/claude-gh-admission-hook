@@ -15,7 +15,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing the default branch while it is checked out`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
 
         // Act
         val outcome =
@@ -38,7 +38,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push that names nothing while the default branch is checked out`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("config", "branch.main.remote", "origin")
         work.git("config", "branch.main.merge", "refs/heads/main")
 
@@ -56,7 +56,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing the default branch by its full name from another branch`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -73,7 +73,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing another branch to the default branch`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -90,7 +90,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push that names nothing when its upstream is the default branch`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
         work.git("config", "push.default", "upstream")
         work.git("config", "branch.feature/x.remote", "origin")
@@ -110,7 +110,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push that the git configuration maps to the default branch`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
         work.git("config", "remote.origin.push", "refs/heads/feature/x:refs/heads/main")
 
@@ -128,7 +128,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push that the git configuration makes push every branch`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
         work.git("config", "remote.origin.push", "refs/heads/*:refs/heads/*")
 
@@ -146,7 +146,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push that names nothing when the push default setting pushes every matching branch`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
         work.git("config", "push.default", "matching")
 
@@ -164,7 +164,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing every branch`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -181,7 +181,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing HEAD while it is detached`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "--detach")
 
         // Act
@@ -204,7 +204,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push when the default branch of the remote cannot be looked up`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -227,7 +227,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push in a command that also switches the branch`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -254,7 +254,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push in a command that also checks out a branch`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -273,7 +273,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push in a command that also renames the branch`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -292,7 +292,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push in a command that also checks out a pull request`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act

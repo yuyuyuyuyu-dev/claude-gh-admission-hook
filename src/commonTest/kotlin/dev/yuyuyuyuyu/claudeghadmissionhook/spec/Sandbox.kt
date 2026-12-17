@@ -9,6 +9,9 @@ import io.matthewnelson.kmp.file.path
 import io.matthewnelson.kmp.file.resolve
 import io.matthewnelson.kmp.file.toFile
 import io.matthewnelson.kmp.file.writeUtf8
+import io.matthewnelson.kmp.process.Process
+import io.matthewnelson.kmp.process.Stdio
+import io.matthewnelson.kmp.process.changeDir
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.cstr
 import kotlinx.cinterop.memScoped
@@ -27,6 +30,7 @@ import platform.posix.unsetenv
 import kotlin.test.fail
 
 private const val OVERWRITE_EXISTING_VALUE = 1
+private const val GIT_PATIENCE_MILLISECONDS = 60_000
 
 @OptIn(ExperimentalForeignApi::class)
 class Sandbox {
@@ -59,7 +63,9 @@ class Sandbox {
         path: String,
         text: String,
     ) {
-        writeFile(path = path, text = text)
+        val file = path.toFile()
+        file.parentFile?.mkdirs2(mode = null)
+        file.writeUtf8(excl = null, text = text)
     }
 
     fun link(
@@ -76,22 +82,22 @@ class Sandbox {
         "$standIns/gh".toFile().chmod2(mode = "755")
     }
 
-    fun workingCopy(name: String? = null): WorkingCopy {
-        git(directory = root, arguments = listOfNotNull("init", "--quiet", name))
-        return WorkingCopy(path = if (name == null) root else "$root/$name")
+    fun repository(name: String? = null): Repository {
+        runGit(directory = root, arguments = listOfNotNull("init", "--quiet", name))
+        return SandboxedRepository(path = if (name == null) root else "$root/$name")
     }
 
-    fun workingCopyWithAnOrigin(): WorkingCopy {
-        git(directory = root, arguments = listOf("init", "--quiet", "--initial-branch=main", "work"))
-        val work = WorkingCopy(path = "$root/work")
+    fun repositoryWithAnOrigin(): Repository {
+        runGit(directory = root, arguments = listOf("init", "--quiet", "--initial-branch=main", "work"))
+        val work = SandboxedRepository(path = "$root/work")
         work.commit(message = "x", allowEmpty = true)
-        git(directory = root, arguments = listOf("clone", "--quiet", "--bare", "work", "remote.git"))
+        runGit(directory = root, arguments = listOf("clone", "--quiet", "--bare", "work", "remote.git"))
         work.git("remote", "add", "origin", "../remote.git")
         return work
     }
 
-    fun workingCopyOnANonDefaultBranch(): WorkingCopy {
-        val work = workingCopyWithAnOrigin()
+    fun repositoryOnANonDefaultBranch(): Repository {
+        val work = repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
         work.write(path = "a", text = "a\n")
         work.git("add", "a")
@@ -135,13 +141,63 @@ class Sandbox {
         }
         rmdir(path)
     }
-}
 
-fun writeFile(
-    path: String,
-    text: String,
-) {
-    val file = path.toFile()
-    file.parentFile?.mkdirs2(mode = null)
-    file.writeUtf8(excl = null, text = text)
+    private fun runGit(
+        directory: String,
+        arguments: List<String>,
+    ): String {
+        val output =
+            Process
+                .Builder("git")
+                .args(arguments)
+                .changeDir(directory.toFile())
+                .environment {
+                    put("GIT_AUTHOR_NAME", "x")
+                    put("GIT_AUTHOR_EMAIL", "x@example.com")
+                    put("GIT_COMMITTER_NAME", "x")
+                    put("GIT_COMMITTER_EMAIL", "x@example.com")
+                }.stdin(Stdio.Null)
+                .createOutput { timeoutMillis = GIT_PATIENCE_MILLISECONDS }
+        if (output.processInfo.exitCode != 0) {
+            fail(message = "git ${arguments.joinToString(separator = " ")} failed in $directory (${output.stderr}).")
+        }
+        return output.stdout
+    }
+
+    interface Repository {
+        val path: String
+
+        fun git(vararg arguments: String): String
+
+        fun write(
+            path: String,
+            text: String,
+        )
+
+        fun commit(
+            message: String,
+            allowEmpty: Boolean = false,
+        )
+    }
+
+    private inner class SandboxedRepository(
+        override val path: String,
+    ) : Repository {
+        override fun git(vararg arguments: String): String = runGit(directory = path, arguments = arguments.toList())
+
+        override fun write(
+            path: String,
+            text: String,
+        ) {
+            this@Sandbox.write(path = "${this.path}/$path", text = text)
+        }
+
+        override fun commit(
+            message: String,
+            allowEmpty: Boolean,
+        ) {
+            val options = listOfNotNull("--quiet", "--allow-empty".takeIf { allowEmpty }, "-m", message)
+            git("commit", *options.toTypedArray())
+        }
+    }
 }

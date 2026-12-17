@@ -433,7 +433,7 @@ class ShellWriteTest {
     @Test
     fun `should deny a push when a global flag sets the git configuration from a variable this hook cannot see`() {
         // Arrange
-        val work = sandbox.workingCopy()
+        val work = sandbox.repository()
 
         // Act
         val outcome =

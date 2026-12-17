@@ -16,7 +16,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push whose newest commit is empty`() {
         // Arrange
-        val work = sandbox.workingCopyOnANonDefaultBranch()
+        val work = sandbox.repositoryOnANonDefaultBranch()
         work.commit(message = "empty", allowEmpty = true)
 
         // Act
@@ -39,7 +39,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push with an empty commit under a commit that changes a file`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
         work.commit(message = "empty", allowEmpty = true)
         work.write(path = "a", text = "a\n")
@@ -60,7 +60,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push that names nothing when it would send an empty commit`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
         work.git("config", "branch.feature/x.remote", "origin")
         work.git("config", "branch.feature/x.merge", "refs/heads/feature/x")
@@ -80,7 +80,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push that sends an empty commit from a subdirectory of the work tree`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
         work.write(path = "d/a", text = "a\n")
         work.git("add", "d")
@@ -105,7 +105,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push in a command that also makes a commit`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -131,7 +131,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push in a command that also moves a branch with git reset`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -150,7 +150,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push when the commit to send cannot be found`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
@@ -175,7 +175,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should let a push through when every commit it sends changes a file`() {
         // Arrange
-        val work = sandbox.workingCopyOnANonDefaultBranch()
+        val work = sandbox.repositoryOnANonDefaultBranch()
 
         // Act
         val outcome =
@@ -193,7 +193,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should let a push through when its empty commit is already on the remote`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.commit(message = "empty", allowEmpty = true)
         work.git("push", "--quiet", "origin", "main")
         work.git("switch", "--quiet", "-c", "feature/x")
@@ -217,7 +217,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should let a push through when it sends a merge commit`() {
         // Arrange
-        val work = sandbox.workingCopyWithAnOrigin()
+        val work = sandbox.repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/y")
         work.write(path = "b", text = "b\n")
         work.git("add", "b")

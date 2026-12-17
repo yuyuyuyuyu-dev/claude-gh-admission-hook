@@ -14,7 +14,7 @@ class ConfigurationOptionsTest {
     @Test
     fun `should let pushToNonDefaultBranch be set to allow or ask or deny`() {
         // Arrange
-        val work = sandbox.workingCopyOnANonDefaultBranch()
+        val work = sandbox.repositoryOnANonDefaultBranch()
         val input =
             """{"cwd":"${work.path}","tool_name":"Bash","tool_input":""" +
                 """{"command":"git push -u origin refs/heads/feature/x"}}"""
@@ -33,7 +33,7 @@ class ConfigurationOptionsTest {
     @Test
     fun `should let forcePushToNonDefaultBranch be set to allow or ask or deny`() {
         // Arrange
-        val work = sandbox.workingCopyOnANonDefaultBranch()
+        val work = sandbox.repositoryOnANonDefaultBranch()
         val input =
             """{"cwd":"${work.path}","tool_name":"Bash","tool_input":""" +
                 """{"command":"git push --force-with-lease -u origin refs/heads/feature/x"}}"""

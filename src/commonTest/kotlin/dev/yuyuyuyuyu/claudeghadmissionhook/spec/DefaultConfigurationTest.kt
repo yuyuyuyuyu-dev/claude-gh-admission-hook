@@ -14,7 +14,7 @@ class DefaultConfigurationTest {
     @Test
     fun `should deny a write to GitHub when the user has enabled none`() {
         // Arrange
-        val work = sandbox.workingCopyOnANonDefaultBranch()
+        val work = sandbox.repositoryOnANonDefaultBranch()
         val input =
             """{"cwd":"${work.path}","tool_name":"Bash","tool_input":""" +
                 """{"command":"git push -u origin refs/heads/feature/x"}}"""
