@@ -39,6 +39,7 @@ class Sandbox {
     val root = createRoot()
     private val home = "$root/home"
     private val standIns = "$root/stand-ins"
+    private var repository: String? = null
 
     init {
         environment(name = "HOME", value = home)
@@ -82,27 +83,38 @@ class Sandbox {
         "$standIns/gh".toFile().chmod2(mode = "755")
     }
 
-    fun repository(name: String? = null): TestRepository {
+    val repositoryPath: String
+        get() = repository ?: fail(message = "The sandbox has no repository yet.")
+
+    fun createRepository(name: String? = null) {
         runGit(directory = root, arguments = listOfNotNull("init", "--quiet", name))
-        return SandboxedRepository(path = if (name == null) root else "$root/$name")
+        holdRepository(path = if (name == null) root else "$root/$name")
     }
 
-    fun repositoryWithAnOrigin(): TestRepository {
+    fun createRepositoryWithAnOrigin() {
         runGit(directory = root, arguments = listOf("init", "--quiet", "--initial-branch=main", "work"))
-        val work = SandboxedRepository(path = "$root/work")
-        work.commit(message = "x", allowEmpty = true)
+        holdRepository(path = "$root/work")
+        commit(message = "x", allowEmpty = true)
         runGit(directory = root, arguments = listOf("clone", "--quiet", "--bare", "work", "remote.git"))
-        work.git("remote", "add", "origin", "../remote.git")
-        return work
+        git("remote", "add", "origin", "../remote.git")
     }
 
-    fun repositoryOnANonDefaultBranch(): TestRepository {
-        val work = repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
-        work.write(path = "a", text = "a\n")
-        work.git("add", "a")
-        work.commit(message = "a")
-        return work
+    fun createRepositoryOnANonDefaultBranch() {
+        createRepositoryWithAnOrigin()
+        git("switch", "--quiet", "-c", "feature/x")
+        write(path = "$repositoryPath/a", text = "a\n")
+        git("add", "a")
+        commit(message = "a")
+    }
+
+    fun git(vararg arguments: String): String = runGit(directory = repositoryPath, arguments = arguments.toList())
+
+    fun commit(
+        message: String,
+        allowEmpty: Boolean = false,
+    ) {
+        val options = listOfNotNull("--quiet", "--allow-empty".takeIf { allowEmpty }, "-m", message)
+        git("commit", *options.toTypedArray())
     }
 
     fun close() {
@@ -110,6 +122,11 @@ class Sandbox {
             changeVariable(name = name, value = value)
         }
         deleteTree(path = root)
+    }
+
+    private fun holdRepository(path: String) {
+        if (repository != null) fail(message = "The sandbox already has a repository at $repository.")
+        repository = path
     }
 
     private fun changeVariable(
@@ -162,42 +179,5 @@ class Sandbox {
             fail(message = "git ${arguments.joinToString(separator = " ")} failed in $directory (${output.stderr}).")
         }
         return output.stdout
-    }
-
-    interface TestRepository {
-        val path: String
-
-        fun git(vararg arguments: String): String
-
-        fun write(
-            path: String,
-            text: String,
-        )
-
-        fun commit(
-            message: String,
-            allowEmpty: Boolean = false,
-        )
-    }
-
-    private inner class SandboxedRepository(
-        override val path: String,
-    ) : TestRepository {
-        override fun git(vararg arguments: String): String = runGit(directory = path, arguments = arguments.toList())
-
-        override fun write(
-            path: String,
-            text: String,
-        ) {
-            this@Sandbox.write(path = "${this.path}/$path", text = text)
-        }
-
-        override fun commit(
-            message: String,
-            allowEmpty: Boolean,
-        ) {
-            val options = listOfNotNull("--quiet", "--allow-empty".takeIf { allowEmpty }, "-m", message)
-            git("commit", *options.toTypedArray())
-        }
     }
 }

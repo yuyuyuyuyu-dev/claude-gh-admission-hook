@@ -16,8 +16,8 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push whose newest commit is empty`() {
         // Arrange
-        val work = sandbox.repositoryOnANonDefaultBranch()
-        work.commit(message = "empty", allowEmpty = true)
+        sandbox.createRepositoryOnANonDefaultBranch()
+        sandbox.commit(message = "empty", allowEmpty = true)
 
         // Act
         val outcome =
@@ -25,7 +25,7 @@ class EmptyCommitPushTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git push -u origin """ +
                         """refs/heads/feature/x"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -39,18 +39,18 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push with an empty commit under a commit that changes a file`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
-        work.commit(message = "empty", allowEmpty = true)
-        work.write(path = "a", text = "a\n")
-        work.git("add", "a")
-        work.commit(message = "a")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.commit(message = "empty", allowEmpty = true)
+        sandbox.write(path = "${sandbox.repositoryPath}/a", text = "a\n")
+        sandbox.git("add", "a")
+        sandbox.commit(message = "a")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -60,17 +60,17 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push that names nothing when it would send an empty commit`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
-        work.git("config", "branch.feature/x.remote", "origin")
-        work.git("config", "branch.feature/x.merge", "refs/heads/feature/x")
-        work.commit(message = "empty", allowEmpty = true)
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.git("config", "branch.feature/x.remote", "origin")
+        sandbox.git("config", "branch.feature/x.merge", "refs/heads/feature/x")
+        sandbox.commit(message = "empty", allowEmpty = true)
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -80,16 +80,16 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push that sends an empty commit from a subdirectory of the work tree`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
-        work.write(path = "d/a", text = "a\n")
-        work.git("add", "d")
-        work.commit(message = "a")
-        work.commit(message = "empty", allowEmpty = true)
-        work.write(path = "b", text = "b\n")
-        work.git("add", "b")
-        work.commit(message = "b")
-        val directory = "${work.path}/d"
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.write(path = "${sandbox.repositoryPath}/d/a", text = "a\n")
+        sandbox.git("add", "d")
+        sandbox.commit(message = "a")
+        sandbox.commit(message = "empty", allowEmpty = true)
+        sandbox.write(path = "${sandbox.repositoryPath}/b", text = "b\n")
+        sandbox.git("add", "b")
+        sandbox.commit(message = "b")
+        val directory = "${sandbox.repositoryPath}/d"
 
         // Act
         val outcome =
@@ -105,8 +105,8 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push in a command that also makes a commit`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
@@ -114,7 +114,7 @@ class EmptyCommitPushTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git commit --allow-empty -m x && git """ +
                         """push origin HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -131,8 +131,8 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push in a command that also moves a branch with git reset`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
@@ -140,7 +140,7 @@ class EmptyCommitPushTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git reset --hard HEAD && git push """ +
                         """origin HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -150,8 +150,8 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push when the commit to send cannot be found`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
@@ -159,7 +159,7 @@ class EmptyCommitPushTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git push origin """ +
                         """refs/heads/feature/y:refs/heads/feature/y"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -175,7 +175,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should let a push through when every commit it sends changes a file`() {
         // Arrange
-        val work = sandbox.repositoryOnANonDefaultBranch()
+        sandbox.createRepositoryOnANonDefaultBranch()
 
         // Act
         val outcome =
@@ -183,7 +183,7 @@ class EmptyCommitPushTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git push -u origin """ +
                         """refs/heads/feature/x"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -193,13 +193,13 @@ class EmptyCommitPushTest {
     @Test
     fun `should let a push through when its empty commit is already on the remote`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.commit(message = "empty", allowEmpty = true)
-        work.git("push", "--quiet", "origin", "main")
-        work.git("switch", "--quiet", "-c", "feature/x")
-        work.write(path = "a", text = "a\n")
-        work.git("add", "a")
-        work.commit(message = "a")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.commit(message = "empty", allowEmpty = true)
+        sandbox.git("push", "--quiet", "origin", "main")
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.write(path = "${sandbox.repositoryPath}/a", text = "a\n")
+        sandbox.git("add", "a")
+        sandbox.commit(message = "a")
 
         // Act
         val outcome =
@@ -207,7 +207,7 @@ class EmptyCommitPushTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git push -u origin """ +
                         """refs/heads/feature/x"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -217,16 +217,16 @@ class EmptyCommitPushTest {
     @Test
     fun `should let a push through when it sends a merge commit`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/y")
-        work.write(path = "b", text = "b\n")
-        work.git("add", "b")
-        work.commit(message = "b")
-        work.git("switch", "--quiet", "-c", "feature/x", "main")
-        work.write(path = "a", text = "a\n")
-        work.git("add", "a")
-        work.commit(message = "a")
-        work.git("merge", "--quiet", "--no-edit", "feature/y")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/y")
+        sandbox.write(path = "${sandbox.repositoryPath}/b", text = "b\n")
+        sandbox.git("add", "b")
+        sandbox.commit(message = "b")
+        sandbox.git("switch", "--quiet", "-c", "feature/x", "main")
+        sandbox.write(path = "${sandbox.repositoryPath}/a", text = "a\n")
+        sandbox.git("add", "a")
+        sandbox.commit(message = "a")
+        sandbox.git("merge", "--quiet", "--no-edit", "feature/y")
 
         // Act
         val outcome =
@@ -234,7 +234,7 @@ class EmptyCommitPushTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git push -u origin """ +
                         """refs/heads/feature/x"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert

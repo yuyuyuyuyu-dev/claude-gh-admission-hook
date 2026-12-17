@@ -29,13 +29,13 @@ class ConfigurationTest {
     @Test
     fun `should deny pushing a non-default branch when no configuration file exists`() {
         // Arrange
-        val work = sandbox.repositoryOnANonDefaultBranch()
+        sandbox.createRepositoryOnANonDefaultBranch()
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = bashPayload(command = "git push -u origin refs/heads/feature/x"),
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -50,13 +50,13 @@ class ConfigurationTest {
     fun `should deny a forced push when only pushing a non-default branch is allowed`() {
         // Arrange
         sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
-        val work = sandbox.repositoryOnANonDefaultBranch()
+        sandbox.createRepositoryOnANonDefaultBranch()
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = bashPayload(command = "git push --force-with-lease -u origin refs/heads/feature/x"),
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -71,11 +71,11 @@ class ConfigurationTest {
     fun `should deny a push that the git configuration forces when only pushing a non-default branch is allowed`() {
         // Arrange
         sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
-        val work = sandbox.repositoryOnANonDefaultBranch()
-        work.git("config", "remote.origin.push", "+refs/heads/feature/x:refs/heads/feature/x")
+        sandbox.createRepositoryOnANonDefaultBranch()
+        sandbox.git("config", "remote.origin.push", "+refs/heads/feature/x:refs/heads/feature/x")
 
         // Act
-        val outcome = sandbox.respondTo(payload = bashPayload(command = "git push"), directory = work.path)
+        val outcome = sandbox.respondTo(payload = bashPayload(command = "git push"), directory = sandbox.repositoryPath)
 
         // Assert
         assertEquals(expected = "deny", actual = outcome.decision)
@@ -210,13 +210,13 @@ class ConfigurationTest {
     fun `should ask before pushing a non-default branch when pushToNonDefaultBranch is set to ask`() {
         // Arrange
         sandbox.configure(configuration = """{"ask": ["pushToNonDefaultBranch"]}""")
-        val work = sandbox.repositoryOnANonDefaultBranch()
+        sandbox.createRepositoryOnANonDefaultBranch()
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = bashPayload(command = "git push -u origin refs/heads/feature/x"),
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -233,13 +233,13 @@ class ConfigurationTest {
     fun `should let a forced push through without asking when forcePushToNonDefaultBranch is allowed`() {
         // Arrange
         sandbox.configure(configuration = """{"allow": ["forcePushToNonDefaultBranch"]}""")
-        val work = sandbox.repositoryOnANonDefaultBranch()
+        sandbox.createRepositoryOnANonDefaultBranch()
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = bashPayload(command = "git push --force-with-lease -u origin refs/heads/feature/x"),
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert

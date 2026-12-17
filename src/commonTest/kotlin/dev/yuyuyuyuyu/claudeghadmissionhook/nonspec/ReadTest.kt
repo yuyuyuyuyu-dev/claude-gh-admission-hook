@@ -156,14 +156,14 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -291,14 +291,14 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed by its full name`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin refs/heads/feature/x"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -308,8 +308,8 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed to a branch named in full`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
@@ -317,7 +317,7 @@ class ReadTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git push -u origin """ +
                         """feature/x:refs/heads/feature/x"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -327,14 +327,14 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed when a push option comes before the remote`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push -o ci.skip origin HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -344,15 +344,15 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed when the git configuration keeps tags from following`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
-        work.git("config", "push.followTags", "false")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.git("config", "push.followTags", "false")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -362,15 +362,15 @@ class ReadTest {
     @Test
     fun `should let a push that names nothing through when the git configuration makes that a branch refspec`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
-        work.git("config", "remote.origin.push", "refs/heads/feature/x:refs/heads/feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.git("config", "remote.origin.push", "refs/heads/feature/x:refs/heads/feature/x")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -380,8 +380,8 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed in a command that only reads the git configuration`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
@@ -389,7 +389,7 @@ class ReadTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git config --get user.name && git push """ +
                         """origin HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -471,13 +471,13 @@ class ReadTest {
     @Test
     fun `should let a git command through that git does not ship and no alias defines`() {
         // Arrange
-        val work = sandbox.repository()
+        sandbox.createRepository()
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git lfs ls-files"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -565,8 +565,8 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed in a command that reads one git setting`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
@@ -574,7 +574,7 @@ class ReadTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git config user.name && git push """ +
                         """origin HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -584,8 +584,8 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed after a search for a message that names a git configuration file`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
@@ -593,7 +593,7 @@ class ReadTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git log --grep \"update gitconfig\" && """ +
                         """git push origin HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert

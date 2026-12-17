@@ -179,14 +179,14 @@ class GitPushWriteTest {
     @Test
     fun `should deny a push when the git configuration makes every push send tags`() {
         // Arrange
-        val work = sandbox.repository()
-        work.git("config", "push.followTags", "true")
+        sandbox.createRepository()
+        sandbox.git("config", "push.followTags", "true")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -202,15 +202,15 @@ class GitPushWriteTest {
     @Test
     fun `should deny a push when the git configuration makes a remote a mirror`() {
         // Arrange
-        val work = sandbox.repository()
-        work.git("config", "remote.origin.url", "https://github.com/owner/repo")
-        work.git("config", "remote.origin.mirror", "true")
+        sandbox.createRepository()
+        sandbox.git("config", "remote.origin.url", "https://github.com/owner/repo")
+        sandbox.git("config", "remote.origin.mirror", "true")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -226,15 +226,15 @@ class GitPushWriteTest {
     @Test
     fun `should deny a push that names nothing when the git configuration makes that a tag refspec`() {
         // Arrange
-        val work = sandbox.repository()
-        work.git("config", "remote.origin.url", "https://github.com/owner/repo")
-        work.git("config", "remote.origin.push", "refs/tags/*:refs/tags/*")
+        sandbox.createRepository()
+        sandbox.git("config", "remote.origin.url", "https://github.com/owner/repo")
+        sandbox.git("config", "remote.origin.push", "refs/tags/*:refs/tags/*")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -251,14 +251,14 @@ class GitPushWriteTest {
     @Test
     fun `should deny a push that names nothing when the git configuration has a branch follow a tag`() {
         // Arrange
-        val work = sandbox.repository()
-        work.git("config", "branch.main.merge", "refs/tags/v1.0.0")
+        sandbox.createRepository()
+        sandbox.git("config", "branch.main.merge", "refs/tags/v1.0.0")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -275,7 +275,7 @@ class GitPushWriteTest {
     @Test
     fun `should deny a push when the command line sets the git configuration to send tags`() {
         // Arrange
-        val work = sandbox.repository()
+        sandbox.createRepository()
 
         // Act
         val outcome =
@@ -283,7 +283,7 @@ class GitPushWriteTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git -c push.followTags=true push """ +
                         """origin HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -389,14 +389,14 @@ class GitPushWriteTest {
     @Test
     fun `should deny a git alias that pushes tags`() {
         // Arrange
-        val work = sandbox.repository()
-        work.git("config", "alias.p", "push --tags")
+        sandbox.createRepository()
+        sandbox.git("config", "alias.p", "push --tags")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git p origin"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -412,14 +412,14 @@ class GitPushWriteTest {
     @Test
     fun `should deny a git alias that runs a write with gh`() {
         // Arrange
-        val work = sandbox.repository()
-        work.git("config", "alias.m", "!gh pr merge")
+        sandbox.createRepository()
+        sandbox.git("config", "alias.m", "!gh pr merge")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git m 5"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -437,7 +437,7 @@ class GitPushWriteTest {
     @Test
     fun `should deny a git alias that the command line defines to push tags`() {
         // Arrange
-        val work = sandbox.repository()
+        sandbox.createRepository()
 
         // Act
         val outcome =
@@ -445,7 +445,7 @@ class GitPushWriteTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git -c alias.p='push --tags' p """ +
                         """origin"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -541,14 +541,14 @@ class GitPushWriteTest {
     @Test
     fun `should deny a git alias that a subsection defines`() {
         // Arrange
-        val work = sandbox.repository()
-        work.git("config", "alias.sub.command", "!gh pr merge")
+        sandbox.createRepository()
+        sandbox.git("config", "alias.sub.command", "!gh pr merge")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git sub 5"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -566,14 +566,14 @@ class GitPushWriteTest {
     @Test
     fun `should deny a git alias whose name has a dot in it`() {
         // Arrange
-        val work = sandbox.repository()
-        work.git("config", "alias.dotted.name.command", "!gh pr merge 5")
+        sandbox.createRepository()
+        sandbox.git("config", "alias.dotted.name.command", "!gh pr merge 5")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git dotted.name"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -591,14 +591,14 @@ class GitPushWriteTest {
     @Test
     fun `should deny a push by the git configuration of the directory the payload names`() {
         // Arrange
-        val repository = sandbox.repository(name = "repository")
-        repository.git("config", "push.followTags", "true")
+        sandbox.createRepository(name = "repository")
+        sandbox.git("config", "push.followTags", "true")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = bashPayload(command = "git push origin HEAD"),
-                directory = repository.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert

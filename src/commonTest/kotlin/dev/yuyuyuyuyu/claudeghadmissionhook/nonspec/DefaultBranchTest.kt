@@ -15,13 +15,13 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing the default branch while it is checked out`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
+        sandbox.createRepositoryWithAnOrigin()
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push -u origin HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -38,15 +38,15 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push that names nothing while the default branch is checked out`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("config", "branch.main.remote", "origin")
-        work.git("config", "branch.main.merge", "refs/heads/main")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("config", "branch.main.remote", "origin")
+        sandbox.git("config", "branch.main.merge", "refs/heads/main")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -56,14 +56,14 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing the default branch by its full name from another branch`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin refs/heads/main"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -73,14 +73,14 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing another branch to the default branch`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD:refs/heads/main"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -90,17 +90,17 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push that names nothing when its upstream is the default branch`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
-        work.git("config", "push.default", "upstream")
-        work.git("config", "branch.feature/x.remote", "origin")
-        work.git("config", "branch.feature/x.merge", "refs/heads/main")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.git("config", "push.default", "upstream")
+        sandbox.git("config", "branch.feature/x.remote", "origin")
+        sandbox.git("config", "branch.feature/x.merge", "refs/heads/main")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -110,15 +110,15 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push that the git configuration maps to the default branch`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
-        work.git("config", "remote.origin.push", "refs/heads/feature/x:refs/heads/main")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.git("config", "remote.origin.push", "refs/heads/feature/x:refs/heads/main")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -128,15 +128,15 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push that the git configuration makes push every branch`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
-        work.git("config", "remote.origin.push", "refs/heads/*:refs/heads/*")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.git("config", "remote.origin.push", "refs/heads/*:refs/heads/*")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -146,15 +146,15 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push that names nothing when the push default setting pushes every matching branch`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
-        work.git("config", "push.default", "matching")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.git("config", "push.default", "matching")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -164,14 +164,14 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing every branch`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push --all origin"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -181,14 +181,14 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing HEAD while it is detached`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "--detach")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "--detach")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -204,14 +204,14 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push when the default branch of the remote cannot be looked up`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
             sandbox.respondTo(
                 payload = """{"tool_name":"Bash","tool_input":{"command":"git push nowhere HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -227,8 +227,8 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push in a command that also switches the branch`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
@@ -236,7 +236,7 @@ class DefaultBranchTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git switch main && git push origin """ +
                         """HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -254,8 +254,8 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push in a command that also checks out a branch`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
@@ -263,7 +263,7 @@ class DefaultBranchTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git checkout main && git push origin """ +
                         """HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -273,8 +273,8 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push in a command that also renames the branch`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
@@ -282,7 +282,7 @@ class DefaultBranchTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"git branch -m main && git push origin """ +
                         """HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
@@ -292,8 +292,8 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push in a command that also checks out a pull request`() {
         // Arrange
-        val work = sandbox.repositoryWithAnOrigin()
-        work.git("switch", "--quiet", "-c", "feature/x")
+        sandbox.createRepositoryWithAnOrigin()
+        sandbox.git("switch", "--quiet", "-c", "feature/x")
 
         // Act
         val outcome =
@@ -301,7 +301,7 @@ class DefaultBranchTest {
                 payload =
                     """{"tool_name":"Bash","tool_input":{"command":"gh pr checkout 5 && git push origin """ +
                         """HEAD"}}""",
-                directory = work.path,
+                directory = sandbox.repositoryPath,
             )
 
         // Assert
