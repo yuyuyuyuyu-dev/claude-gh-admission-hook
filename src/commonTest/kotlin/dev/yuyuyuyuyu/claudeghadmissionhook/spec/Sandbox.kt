@@ -34,14 +34,14 @@ private const val GIT_PATIENCE_MILLISECONDS = 60_000
 
 @OptIn(ExperimentalForeignApi::class)
 class Sandbox(
-    repository: InitialRepository? = null,
+    repository: InitialRepository = InitialRepository.NONE,
 ) : AutoCloseable {
     private val saved = mutableMapOf<String, String?>()
     private val originalPath = getenv("PATH")?.toKString().orEmpty()
     val root = createRoot()
     private val home = "$root/home"
     private val standIns = "$root/stand-ins"
-    private val repositoryFolder = repository?.let { "$root/work" }
+    private val repositoryFolder = if (repository == InitialRepository.NONE) null else "$root/work"
 
     val repositoryPath: String
         get() = repositoryFolder ?: fail(message = "The sandbox was made without a repository.")
@@ -53,7 +53,7 @@ class Sandbox(
             environment(name = "XDG_CONFIG_HOME", value = null)
             environment(name = "GIT_CONFIG_NOSYSTEM", value = "1")
             environment(name = "PATH", value = "$standIns:$originalPath")
-            repository?.let { prepare(repository = it) }
+            prepare(repository = repository)
             ready = true
         } finally {
             if (!ready) close()
@@ -113,20 +113,32 @@ class Sandbox(
     }
 
     private fun prepare(repository: InitialRepository) {
-        if (repository == InitialRepository.EMPTY) {
-            runGit(directory = root, arguments = listOf("init", "--quiet", "work"))
-            return
+        when (repository) {
+            InitialRepository.NONE -> {}
+
+            InitialRepository.EMPTY -> {
+                runGit(directory = root, arguments = listOf("init", "--quiet", "work"))
+            }
+
+            InitialRepository.ON_THE_DEFAULT_BRANCH -> {
+                prepareOnTheDefaultBranch()
+            }
+
+            InitialRepository.ON_A_NON_DEFAULT_BRANCH -> {
+                prepareOnTheDefaultBranch()
+                git("switch", "--quiet", "-c", "feature/x")
+                write(path = "$repositoryPath/a", text = "a\n")
+                git("add", "a")
+                commit(message = "a")
+            }
         }
+    }
+
+    private fun prepareOnTheDefaultBranch() {
         runGit(directory = root, arguments = listOf("init", "--quiet", "--initial-branch=main", "work"))
         commit(message = "x", allowEmpty = true)
         runGit(directory = root, arguments = listOf("clone", "--quiet", "--bare", "work", "remote.git"))
         git("remote", "add", "origin", "../remote.git")
-        if (repository == InitialRepository.ON_A_NON_DEFAULT_BRANCH) {
-            git("switch", "--quiet", "-c", "feature/x")
-            write(path = "$repositoryPath/a", text = "a\n")
-            git("add", "a")
-            commit(message = "a")
-        }
     }
 
     private fun changeVariable(
@@ -182,6 +194,7 @@ class Sandbox(
     }
 
     enum class InitialRepository {
+        NONE,
         EMPTY,
         ON_THE_DEFAULT_BRANCH,
         ON_A_NON_DEFAULT_BRANCH,
