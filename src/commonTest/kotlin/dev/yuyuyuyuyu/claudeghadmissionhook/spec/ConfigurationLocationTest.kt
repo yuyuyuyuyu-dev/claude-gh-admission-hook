@@ -1,6 +1,7 @@
 package dev.yuyuyuyuyu.claudeghadmissionhook.spec
 
 import dev.yuyuyuyuyu.claudeghadmissionhook.respond
+import dev.yuyuyuyuyu.claudeghadmissionhook.spec.Sandbox.InitialRepository
 import kotlin.test.Test
 import kotlin.test.assertNull
 

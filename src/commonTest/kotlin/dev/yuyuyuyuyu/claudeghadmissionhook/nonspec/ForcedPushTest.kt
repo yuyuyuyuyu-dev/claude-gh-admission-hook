@@ -1,7 +1,7 @@
 package dev.yuyuyuyuyu.claudeghadmissionhook.nonspec
 
-import dev.yuyuyuyuyu.claudeghadmissionhook.spec.InitialRepository
 import dev.yuyuyuyuyu.claudeghadmissionhook.spec.Sandbox
+import dev.yuyuyuyuyu.claudeghadmissionhook.spec.Sandbox.InitialRepository
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
