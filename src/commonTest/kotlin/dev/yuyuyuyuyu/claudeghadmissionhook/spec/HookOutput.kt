@@ -15,5 +15,3 @@ fun permissionDecisionIn(output: String?): String? =
             .jsonPrimitive
             .content
     }
-
-val DECISION_FOR_EACH_LIST = mapOf("allow" to null, "ask" to "ask", "deny" to "deny")

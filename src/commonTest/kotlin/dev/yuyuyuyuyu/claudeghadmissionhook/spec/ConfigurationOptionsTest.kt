@@ -144,6 +144,8 @@ class ConfigurationOptionsTest {
     }
 }
 
+private val DECISION_FOR_EACH_LIST = mapOf("allow" to null, "ask" to "ask", "deny" to "deny")
+
 private val GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY =
     listOf(
         GitHubAnswer(arguments = "*", output = "owner owner\n"),
