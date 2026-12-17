@@ -82,12 +82,12 @@ class Sandbox {
         "$standIns/gh".toFile().chmod2(mode = "755")
     }
 
-    fun repository(name: String? = null): Repository {
+    fun repository(name: String? = null): TestRepository {
         runGit(directory = root, arguments = listOfNotNull("init", "--quiet", name))
         return SandboxedRepository(path = if (name == null) root else "$root/$name")
     }
 
-    fun repositoryWithAnOrigin(): Repository {
+    fun repositoryWithAnOrigin(): TestRepository {
         runGit(directory = root, arguments = listOf("init", "--quiet", "--initial-branch=main", "work"))
         val work = SandboxedRepository(path = "$root/work")
         work.commit(message = "x", allowEmpty = true)
@@ -96,7 +96,7 @@ class Sandbox {
         return work
     }
 
-    fun repositoryOnANonDefaultBranch(): Repository {
+    fun repositoryOnANonDefaultBranch(): TestRepository {
         val work = repositoryWithAnOrigin()
         work.git("switch", "--quiet", "-c", "feature/x")
         work.write(path = "a", text = "a\n")
@@ -164,7 +164,7 @@ class Sandbox {
         return output.stdout
     }
 
-    interface Repository {
+    interface TestRepository {
         val path: String
 
         fun git(vararg arguments: String): String
@@ -182,7 +182,7 @@ class Sandbox {
 
     private inner class SandboxedRepository(
         override val path: String,
-    ) : Repository {
+    ) : TestRepository {
         override fun git(vararg arguments: String): String = runGit(directory = path, arguments = arguments.toList())
 
         override fun write(
