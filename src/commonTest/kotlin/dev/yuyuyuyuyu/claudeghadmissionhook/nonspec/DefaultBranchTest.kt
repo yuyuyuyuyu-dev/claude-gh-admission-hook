@@ -10,7 +10,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing the default branch while it is checked out`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             // Act
             val outcome =
@@ -34,7 +34,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push that names nothing while the default branch is checked out`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("config", "branch.main.remote", "origin")
             sandbox.git("config", "branch.main.merge", "refs/heads/main")
@@ -54,7 +54,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing the default branch by its full name from another branch`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -73,7 +73,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing another branch to the default branch`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -94,7 +94,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push that names nothing when its upstream is the default branch`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
             sandbox.git("config", "push.default", "upstream")
@@ -116,7 +116,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push that the git configuration maps to the default branch`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
             sandbox.git("config", "remote.origin.push", "refs/heads/feature/x:refs/heads/main")
@@ -136,7 +136,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push that the git configuration makes push every branch`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
             sandbox.git("config", "remote.origin.push", "refs/heads/*:refs/heads/*")
@@ -156,7 +156,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push that names nothing when the push default setting pushes every matching branch`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
             sandbox.git("config", "push.default", "matching")
@@ -176,7 +176,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing every branch`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -195,7 +195,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny pushing HEAD while it is detached`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "--detach")
 
@@ -220,7 +220,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push when the default branch of the remote cannot be looked up`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -245,7 +245,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push in a command that also switches the branch`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -274,7 +274,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push in a command that also checks out a branch`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -295,7 +295,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push in a command that also renames the branch`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -316,7 +316,7 @@ class DefaultBranchTest {
     @Test
     fun `should deny a push in a command that also checks out a pull request`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 

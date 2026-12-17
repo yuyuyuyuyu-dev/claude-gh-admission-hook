@@ -36,7 +36,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push with an empty commit under a commit that changes a file`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
             sandbox.commit(message = "empty", allowEmpty = true)
@@ -59,7 +59,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push that names nothing when it would send an empty commit`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
             sandbox.git("config", "branch.feature/x.remote", "origin")
@@ -81,7 +81,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push that sends an empty commit from a subdirectory of the work tree`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
             sandbox.write(path = "${sandbox.repositoryPath}/d/a", text = "a\n")
@@ -108,7 +108,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push in a command that also makes a commit`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -136,7 +136,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push in a command that also moves a branch with git reset`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -157,7 +157,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should deny a push when the commit to send cannot be found`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -203,7 +203,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should let a push through when its empty commit is already on the remote`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.commit(message = "empty", allowEmpty = true)
             sandbox.git("push", "--quiet", "origin", "main")
@@ -229,7 +229,7 @@ class EmptyCommitPushTest {
     @Test
     fun `should let a push through when it sends a merge commit`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/y")
             sandbox.write(path = "${sandbox.repositoryPath}/b", text = "b\n")

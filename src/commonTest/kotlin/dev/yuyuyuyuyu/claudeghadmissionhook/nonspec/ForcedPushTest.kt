@@ -11,7 +11,7 @@ class ForcedPushTest {
     @Test
     fun `should ask when the force flag is given in full`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -30,7 +30,7 @@ class ForcedPushTest {
     @Test
     fun `should ask when the force flag is given in its short form`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -49,7 +49,7 @@ class ForcedPushTest {
     @Test
     fun `should ask when the force flag is grouped with other short flags`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -68,7 +68,7 @@ class ForcedPushTest {
     @Test
     fun `should ask when the force flag is abbreviated`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -87,7 +87,7 @@ class ForcedPushTest {
     @Test
     fun `should ask when the push is forced with a lease`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -108,7 +108,7 @@ class ForcedPushTest {
     @Test
     fun `should ask when the lease names what it expects`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -129,7 +129,7 @@ class ForcedPushTest {
     @Test
     fun `should ask when a refspec is forced with a plus sign`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -148,7 +148,7 @@ class ForcedPushTest {
     @Test
     fun `should ask when a push that names nothing is forced by the git configuration`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
             sandbox.git("config", "remote.origin.push", "+refs/heads/feature/x:refs/heads/feature/x")
@@ -168,7 +168,7 @@ class ForcedPushTest {
     @Test
     fun `should say why a forced push is put to the user`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -208,7 +208,7 @@ class ForcedPushTest {
     @Test
     fun `should let a push through when a push option glued to its flag contains an f`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 

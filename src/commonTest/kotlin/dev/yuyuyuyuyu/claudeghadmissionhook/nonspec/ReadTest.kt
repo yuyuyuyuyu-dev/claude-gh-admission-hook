@@ -171,7 +171,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -324,7 +324,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed by its full name`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -345,7 +345,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed to a branch named in full`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -366,7 +366,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed when a push option comes before the remote`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -385,7 +385,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed when the git configuration keeps tags from following`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
             sandbox.git("config", "push.followTags", "false")
@@ -405,7 +405,7 @@ class ReadTest {
     @Test
     fun `should let a push that names nothing through when the git configuration makes that a branch refspec`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
             sandbox.git("config", "remote.origin.push", "refs/heads/feature/x:refs/heads/feature/x")
@@ -425,7 +425,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed in a command that only reads the git configuration`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -635,7 +635,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed in a command that reads one git setting`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
@@ -656,7 +656,7 @@ class ReadTest {
     @Test
     fun `should let a branch be pushed after a search for a message that names a git configuration file`() {
         // Arrange
-        Sandbox(repository = InitialRepository.WITH_AN_ORIGIN).use { sandbox ->
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
             sandbox.git("switch", "--quiet", "-c", "feature/x")
 
