@@ -23,7 +23,7 @@ class DefaultConfigurationTest {
     }
 
     @Test
-    fun `should ask before the configuration of this hook is edited when writeConfiguration is in no list`() {
+    fun `should ask before the configuration of this hook is edited when writeConfiguration is not set`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
