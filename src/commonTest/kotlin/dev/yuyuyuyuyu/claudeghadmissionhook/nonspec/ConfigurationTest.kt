@@ -1,7 +1,6 @@
 package dev.yuyuyuyuyu.claudeghadmissionhook.nonspec
 
 import dev.yuyuyuyuyu.claudeghadmissionhook.spec.Sandbox
-import dev.yuyuyuyuyu.claudeghadmissionhook.spec.workingCopyOnANonDefaultBranch
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContains

@@ -90,6 +90,15 @@ class Sandbox {
         return work
     }
 
+    fun workingCopyOnANonDefaultBranch(): WorkingCopy {
+        val work = workingCopyWithAnOrigin()
+        work.git("switch", "--quiet", "-c", "feature/x")
+        work.write(path = "a", text = "a\n")
+        work.git("add", "a")
+        work.commit(message = "a")
+        return work
+    }
+
     fun close() {
         for ((name, value) in saved) {
             changeVariable(name = name, value = value)
