@@ -47,6 +47,27 @@ class ConfigurationOptionsTest {
     }
 
     @Test
+    fun `should let pushTag be set to allow or ask or deny`() {
+        // Arrange
+        Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
+            sandbox.git("tag", "v1.0.0")
+            val input =
+                """{"cwd":"${sandbox.repositoryPath}","tool_name":"Bash","tool_input":""" +
+                    """{"command":"git push origin refs/tags/v1.0.0"}}"""
+
+            // Act
+            val decisions =
+                DECISION_FOR_EACH_LIST.keys.associateWith { list ->
+                    sandbox.configure(configuration = """{"$list": ["pushTag"]}""")
+                    permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
+                }
+
+            // Assert
+            assertEquals(expected = DECISION_FOR_EACH_LIST, actual = decisions)
+        }
+    }
+
+    @Test
     fun `should let createDraftPullRequest be set to allow or ask or deny`() {
         // Arrange
         Sandbox().use { sandbox ->

@@ -63,7 +63,7 @@ class Decision(
             }
 
             is Verdict.Writes -> {
-                enable(verdict.write)
+                enable(verdict.write, because = verdict.because)
                 verdict.verdict?.let { file(it) }.orEmpty()
             }
 
@@ -86,14 +86,20 @@ class Decision(
         }
     }
 
-    private fun enable(write: Write): Rule {
+    private fun enable(
+        write: Write,
+        because: String?,
+    ): Rule {
         val rule = configuration.ruleFor(write)
-        if (rule == Rule.DENY) throw Denied("This command would ${write.action}, a write the user has not enabled.")
+        if (rule == Rule.DENY) throw Denied(notEnabled(write = write, because = because))
         return rule
     }
 
     private fun judgePushes() {
-        val verdicts = blockedPushes()?.let { listOf(Verdict.Deny(it)) } ?: pushes.map { judge(it, directory) }
+        val verdicts =
+            blockedPushes()?.let { listOf(Verdict.Deny(it)) } ?: pushes.flatMap { push ->
+                judge(push = push, directory = directory, enabled = { configuration.ruleFor(it) != Rule.DENY })
+            }
         verdicts.filterIsInstance<Verdict.Deny>().firstOrNull()?.let { throw Denied(it.reason) }
         approvals += verdicts
     }
@@ -109,9 +115,17 @@ class Decision(
         val reasons = mutableListOf<String>()
         for (approval in approvals) {
             when (val settled = settle(approval)) {
-                is Verdict.Deny -> throw Denied(settled.reason)
-                is Verdict.Exempted -> if (enable(settled.write) == Rule.ASK) reasons += settled.reason
-                else -> Unit
+                is Verdict.Deny -> {
+                    throw Denied(settled.reason)
+                }
+
+                is Verdict.Exempted -> {
+                    if (enable(settled.write, because = settled.reason) == Rule.ASK) reasons += settled.reason
+                }
+
+                else -> {
+                    Unit
+                }
             }
         }
         return if (reasons.isEmpty()) null else "ask" to reasons.distinct().joinToString(" ") + APPROVAL
@@ -125,6 +139,11 @@ class Decision(
             else -> approval
         }
 }
+
+fun notEnabled(
+    write: Write,
+    because: String?,
+) = listOfNotNull(because, "This command would ${write.action}, a write the user has not enabled.").joinToString(" ")
 
 private fun denialNote(configuration: Configuration): String {
     val enabled = configuration.enabled.mapNotNull { it.exception }

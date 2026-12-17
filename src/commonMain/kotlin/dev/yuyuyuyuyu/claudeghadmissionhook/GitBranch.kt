@@ -1,6 +1,6 @@
 package dev.yuyuyuyuyu.claudeghadmissionhook
 
-private val PUSH_BRANCHES_FLAGS = listOf("--all", "--branches", "--repo")
+private val PUSH_BRANCHES_FLAGS = listOf("--all", "--branches", "--mirror", "--repo")
 private val BRANCH_SWITCHERS = listOf("switch", "checkout", "rebase", "bisect", "symbolic-ref")
 private val BRANCH_RENAME_FLAGS = listOf("-m", "-M", "--move")
 private val UPSTREAM_DEFAULTS = listOf("upstream", "tracking")
@@ -64,11 +64,15 @@ fun checkDestination(
             if (push.bare) {
                 configured(settings, pushed, current)
             } else {
-                push.refspecs.flatMap { destinations(it, current, pushed) }
+                push.refspecs.filter(::reachesABranch).flatMap { destinations(it, current, pushed) }
             }
-        val default = defaultBranch(push, remote, directory)
-        reached.find { it == default }?.let { branch ->
-            Verdict.Deny("`git push` would push to $branch, which is the default branch of $remote. $INSTEAD")
+        if (reached.isEmpty()) {
+            null
+        } else {
+            val default = defaultBranch(push, remote, directory)
+            reached.find { it == default }?.let { branch ->
+                Verdict.Deny("`git push` would push to $branch, which is the default branch of $remote. $INSTEAD")
+            }
         }
     } catch (unreached: Unreached) {
         Verdict.Deny(unreached.reason)
