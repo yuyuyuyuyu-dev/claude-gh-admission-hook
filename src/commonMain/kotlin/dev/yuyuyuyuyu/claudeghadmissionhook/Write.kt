@@ -18,6 +18,11 @@ enum class Write(
             "force-pushing a non-default branch, as after `git commit --amend`, as in " +
                 "`git push --force-with-lease -u origin refs/heads/NON-DEFAULT-BRANCH`",
     ),
+    PUSH_TAG(
+        option = "pushTag",
+        action = "push a tag",
+        exception = "pushing a tag that the remote does not have yet, as in $TAG_PUSH_COMMAND",
+    ),
     CREATE_DRAFT_PULL_REQUEST(
         option = "createDraftPullRequest",
         action = "create a pull request",

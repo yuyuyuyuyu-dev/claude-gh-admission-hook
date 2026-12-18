@@ -1,6 +1,6 @@
 package dev.yuyuyuyuyu.claudeghadmissionhook
 
-private val PUSH_TAG_FLAGS = listOf("--tags", "--follow-tags", "--mirror")
+private val PUSH_EVERY_TAG_FLAGS = listOf("--tags")
 private val PUSH_VALUE_FLAGS =
     listOf(
         "-o",
@@ -12,30 +12,35 @@ private val PUSH_VALUE_FLAGS =
     )
 private const val PUSH_SETTINGS =
     """^(push\.(followtags|default)|remote\.pushdefault|remote\..*\.(mirror|push)|branch\..*\.(merge|remote|pushremote))$"""
-private val FALSE_VALUES = listOf("false", "no", "off", "")
 const val BRANCH_REF = "refs/heads/"
+const val TAG_REF = "refs/tags/"
+const val EVERY_TAG = "${TAG_REF}*"
 const val PUSH_COMMAND = "`git push -u origin refs/heads/NON-DEFAULT-BRANCH`"
+const val TAG_PUSH_COMMAND = "`git push origin refs/tags/TAG`"
 
 class Push(
     val globals: List<String>,
     val remote: String?,
     val refspecs: List<String>,
     val forced: Boolean,
+    val forcesEveryRef: Boolean,
+    val whyTagsAreSent: String?,
 ) {
     val bare get() = refspecs.isEmpty()
+
+    val sendsBranches get() = bare || refspecs.any(::reachesABranch)
 }
 
 fun checkPush(
     globals: List<Token>,
     rest: List<Token>,
 ): Verdict {
-    val forced = forces(rest) || refspecs(rest).any { it.startsWith('+') }
-    val write = if (forced) Write.FORCE_PUSH_TO_NON_DEFAULT_BRANCH else Write.PUSH_TO_NON_DEFAULT_BRANCH
+    val push = readPush(globals, rest)
     val verdict =
-        checkPushedTags(rest)
-            ?: checkPushedBranches(rest)
+        checkPushedBranches(rest)
             ?: checkPushedWords(rest)
-            ?: refspecs(rest).find { !reachesABranch(it) }?.let { refspec ->
+            ?: push.whyTagsAreSent?.let { checkTagPush(rest = rest, push = push) }
+            ?: push.refspecs.find { !reachesABranch(it) && !sendsATag(it) }?.let { refspec ->
                 Verdict.Deny(
                     "`git push` names $refspec, and a bare name reaches a tag when a tag has that name, so it " +
                         "cannot be shown that no tag is sent to the remote. Name the branch in full, as in " +
@@ -46,38 +51,35 @@ fun checkPush(
                 "${shown(token)} comes ahead of `git push` and out of a shell expansion, so the git configuration " +
                     "the push would run under cannot be looked up. Write it out literally.",
             )
-        } ?: Verdict.PassIfPushLeavesTags(
-            Push(
-                globals.map { it.value },
-                remote = words(rest).firstOrNull(),
-                refspecs = refspecs(rest),
-                forced = forced,
-            ),
-        )
-    return Verdict.Writes(write, verdict)
+        } ?: Verdict.PassIfPushLeavesTags(push)
+    return writesOf(push = push, verdict = verdict)
 }
 
-private fun checkPushedTags(rest: List<Token>): Verdict? {
-    val found = matched(flagNames(rest), PUSH_TAG_FLAGS)
-    return when {
-        found != null -> {
-            Verdict.Deny(
-                "`git push` was given $found, which sends tags to the remote and so creates them there. Push the " +
-                    "branch on its own, and ask the user to push tags.",
-            )
-        }
+private fun readPush(
+    globals: List<Token>,
+    rest: List<Token>,
+): Push {
+    val forcesEveryRef = forces(rest)
+    val everyTag = matched(flagNames(rest), PUSH_EVERY_TAG_FLAGS) != null
+    val refspecs = refspecs(rest) + listOfNotNull(EVERY_TAG.takeIf { everyTag })
+    return Push(
+        globals.map { it.value },
+        remote = words(rest).firstOrNull(),
+        refspecs = refspecs,
+        forced = forcesEveryRef || refspecs.any { it.startsWith('+') },
+        forcesEveryRef = forcesEveryRef,
+        whyTagsAreSent = whyTagsAreSent(rest = rest, refspecs = refspecs, everyTag = everyTag),
+    )
+}
 
-        rest.any { TAG_REF in it.value } -> {
-            Verdict.Deny(
-                "`git push` names a refs/tags/ refspec, which creates a tag on the remote even when no local tag " +
-                    "exists. Push to refs/heads/ instead, and ask the user to push tags.",
-            )
-        }
-
-        else -> {
-            null
-        }
-    }
+private fun writesOf(
+    push: Push,
+    verdict: Verdict,
+): Verdict {
+    val branchWrite = if (push.forced) Write.FORCE_PUSH_TO_NON_DEFAULT_BRANCH else Write.PUSH_TO_NON_DEFAULT_BRANCH
+    val branchVerdict =
+        if (push.sendsBranches || push.whyTagsAreSent == null) Verdict.Writes(branchWrite, verdict) else verdict
+    return push.whyTagsAreSent?.let { Verdict.Writes(Write.PUSH_TAG, branchVerdict, because = it) } ?: branchVerdict
 }
 
 private fun checkPushedWords(rest: List<Token>) =
@@ -109,7 +111,7 @@ private fun words(args: List<Token>): List<String> {
     return words
 }
 
-private fun reachesABranch(given: String): Boolean {
+fun reachesABranch(given: String): Boolean {
     val refspec = given.removePrefix("+")
     return if (':' in refspec) {
         refspec.substringAfter(':').startsWith(BRANCH_REF)
@@ -121,60 +123,62 @@ private fun reachesABranch(given: String): Boolean {
 fun judge(
     push: Push,
     directory: String?,
-): Verdict {
+    enabled: (Write) -> Boolean,
+): List<Verdict> {
     val found =
         try {
             settings(push.globals, PUSH_SETTINGS, directory)
         } catch (unanswered: Unanswered) {
-            return Verdict.Deny(
-                "`git push` is let through only after this hook has looked at the git configuration it would run " +
-                    "under, and that could not be done: `git config` ${unanswered.failure}.",
+            return listOf(
+                Verdict.Deny(
+                    "`git push` is let through only after this hook has looked at the git configuration it would " +
+                        "run under, and that could not be done: `git config` ${unanswered.failure}.",
+                ),
             )
         }
     val pairs = found.split('\u0000').filter { it.isNotEmpty() }
-    val verdicts = pairs.mapNotNull { judgeSetting(it, push.bare) }
+    val configured = pairs.mapNotNull { judgeSetting(it, push) }
     val settings = pairs.map { it.substringBefore('\n') to it.substringAfter('\n', "") }
-    return verdicts.find { it is Verdict.Deny }
-        ?: checkDestination(push, settings, directory)
-        ?: checkSentCommits(push, settings, directory)
-        ?: verdicts.firstOrNull()
-        ?: if (push.forced) {
-            forcedPush("`git push` would be forced")
-        } else {
-            Verdict.Exempted(Write.PUSH_TO_NON_DEFAULT_BRANCH, "`git push` would push a non-default branch.")
+    val disabled =
+        configured.filterIsInstance<Verdict.Exempted>().find { !enabled(it.write) }?.let { exempted ->
+            Verdict.Deny(notEnabled(write = exempted.write, because = exempted.reason))
         }
+    val denial =
+        configured.find { it is Verdict.Deny }
+            ?: disabled
+            ?: checkDestination(push, settings, directory)
+            ?: checkSentCommits(push, settings, directory)
+    return denial?.let(::listOf) ?: (configured + listOfNotNull(branchVerdict(push, configured), tagVerdict(push)))
+}
+
+private fun branchVerdict(
+    push: Push,
+    configured: List<Verdict>,
+) = when {
+    !push.sendsBranches -> {
+        null
+    }
+
+    configured.any { it is Verdict.Exempted && it.write == Write.FORCE_PUSH_TO_NON_DEFAULT_BRANCH } -> {
+        null
+    }
+
+    push.forced -> {
+        forcedPush("`git push` would be forced")
+    }
+
+    else -> {
+        Verdict.Exempted(Write.PUSH_TO_NON_DEFAULT_BRANCH, "`git push` would push a non-default branch.")
+    }
 }
 
 private fun judgeSetting(
     setting: String,
-    bare: Boolean,
+    push: Push,
 ): Verdict? {
     val key = setting.substringBefore('\n')
     val value = if ('\n' in setting) setting.substringAfter('\n') else null
-    return checkSentTags(key, value) ?: if (bare) checkPushDefault(key, value.orEmpty()) else null
-}
-
-private fun checkSentTags(
-    key: String,
-    value: String?,
-) = when {
-    key == "push.followtags" && on(value) -> {
-        Verdict.Deny(
-            "`git push` would also send tags, because push.followTags is on in the git configuration, and sending " +
-                "a tag creates it on the remote. Ask the user to push, or to turn push.followTags off.",
-        )
-    }
-
-    key.startsWith("remote.") && key.endsWith(".mirror") && on(value) -> {
-        Verdict.Deny(
-            "`git push` could mirror every ref, tags included, because $key is on in the git configuration. Ask " +
-                "the user to push.",
-        )
-    }
-
-    else -> {
-        null
-    }
+    return checkFollowedTags(key, value, push) ?: if (push.bare) checkPushDefault(key, value.orEmpty()) else null
 }
 
 private fun checkPushDefault(
@@ -205,9 +209,4 @@ private fun checkPushDefault(
     else -> {
         null
     }
-}
-
-private fun on(given: String?): Boolean {
-    val value = given?.lowercase() ?: return true
-    return value !in FALSE_VALUES && value.toLongOrNull() != 0L
 }

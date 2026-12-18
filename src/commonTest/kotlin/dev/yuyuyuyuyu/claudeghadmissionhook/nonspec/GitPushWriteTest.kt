@@ -188,7 +188,7 @@ class GitPushWriteTest {
     }
 
     @Test
-    fun `should deny a push when the git configuration makes every push send tags`() {
+    fun `should deny a push that the git configuration makes send tags when pushTag is not enabled`() {
         // Arrange
         Sandbox(repository = InitialRepository.EMPTY).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
@@ -206,8 +206,8 @@ class GitPushWriteTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "`git push` would also send tags, because push.followTags is on in the git configuration, and " +
-                        "sending a tag creates it on the remote. Ask the user to push, or to turn push.followTags off.",
+                    "`git push` would also send tags, because push.followTags is on in the git configuration. This " +
+                        "command would push a tag, a write the user has not enabled.",
             )
         }
     }
@@ -292,7 +292,7 @@ class GitPushWriteTest {
     }
 
     @Test
-    fun `should deny a push when the command line sets the git configuration to send tags`() {
+    fun `should deny a push that the command line makes send tags when pushTag is not enabled`() {
         // Arrange
         Sandbox(repository = InitialRepository.EMPTY).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
@@ -310,8 +310,8 @@ class GitPushWriteTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "`git push` would also send tags, because push.followTags is on in the git configuration, and " +
-                        "sending a tag creates it on the remote. Ask the user to push, or to turn push.followTags off.",
+                    "`git push` would also send tags, because push.followTags is on in the git configuration. This " +
+                        "command would push a tag, a write the user has not enabled.",
             )
         }
     }
@@ -411,7 +411,7 @@ class GitPushWriteTest {
                 charSequence = outcome.reason,
                 other =
                     "`git send-pack` sends refs to a remote the way `git push` does, and this hook only reads `git " +
-                        "push`, so it cannot be shown that no tag is sent. Use `git push`.",
+                        "push`, so it cannot be shown which refs it would change there. Use `git push`.",
             )
         }
     }
@@ -435,8 +435,8 @@ class GitPushWriteTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "`git push` was given --tags, which sends tags to the remote and so creates them there. Push the " +
-                        "branch on its own, and ask the user to push tags.",
+                    "`git push` was given --tags, which sends every tag to the remote. This command would push a " +
+                        "tag, a write the user has not enabled.",
             )
         }
     }
@@ -487,8 +487,8 @@ class GitPushWriteTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "`git push` was given --tags, which sends tags to the remote and so creates them there. Push the " +
-                        "branch on its own, and ask the user to push tags.",
+                    "`git push` was given --tags, which sends every tag to the remote. This command would push a " +
+                        "tag, a write the user has not enabled.",
             )
         }
     }
@@ -533,8 +533,8 @@ class GitPushWriteTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "`git push` was given --tags, which sends tags to the remote and so creates them there. Push the " +
-                        "branch on its own, and ask the user to push tags.",
+                    "`git push` was given --tags, which sends every tag to the remote. This command would push a " +
+                        "tag, a write the user has not enabled.",
             )
         }
     }
@@ -555,14 +555,15 @@ class GitPushWriteTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "`git push` was given --mirror, which sends tags to the remote and so creates them there. Push " +
-                        "the branch on its own, and ask the user to push tags.",
+                    "`git push` was given --mirror, which either pushes every branch, the default branch among them, " +
+                        "or names the remote in a way this hook does not read. Name the remote and the branch, as in " +
+                        "`git push -u origin refs/heads/NON-DEFAULT-BRANCH`.",
             )
         }
     }
 
     @Test
-    fun `should deny creating a tag after a global flag that takes the next word`() {
+    fun `should read the subcommand after a global flag that takes the next word`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
@@ -571,7 +572,7 @@ class GitPushWriteTest {
                 sandbox.respondTo(
                     payload =
                         """{"tool_name":"Bash","tool_input":""" +
-                            """{"command":"git --config-env a.b=HOME tag v1.0.0"}}""",
+                            """{"command":"git --config-env a.b=HOME push --tags"}}""",
                 )
 
             // Assert
@@ -579,8 +580,8 @@ class GitPushWriteTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "`git tag` names a tag to create. Listing tags is allowed -- `git tag` with no argument, `git " +
-                        "tag -l`, `git describe --tags` -- but creating one is for the user to do.",
+                    "`git push` was given --tags, which sends every tag to the remote. This command would push a " +
+                        "tag, a write the user has not enabled.",
             )
         }
     }
@@ -658,8 +659,8 @@ class GitPushWriteTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "`git push` would also send tags, because push.followTags is on in the git configuration, and " +
-                        "sending a tag creates it on the remote. Ask the user to push, or to turn push.followTags off.",
+                    "`git push` would also send tags, because push.followTags is on in the git configuration. This " +
+                        "command would push a tag, a write the user has not enabled.",
             )
         }
     }

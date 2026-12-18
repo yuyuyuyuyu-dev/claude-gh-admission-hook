@@ -8,6 +8,7 @@ sealed interface Verdict {
     class Writes(
         val write: Write,
         val verdict: Verdict?,
+        val because: String? = null,
     ) : Verdict
 
     class Exempted(
@@ -54,6 +55,6 @@ fun denies(verdict: Verdict?): Boolean =
 fun Verdict.withDenial(reason: String): Verdict =
     when (this) {
         is Verdict.Deny -> Verdict.Deny(reason)
-        is Verdict.Writes -> Verdict.Writes(write, verdict?.withDenial(reason))
+        is Verdict.Writes -> Verdict.Writes(write, verdict?.withDenial(reason), because)
         else -> this
     }

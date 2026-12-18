@@ -41,6 +41,10 @@ fun checkAddedCommits(
         Verdict.AddsCommits("may move a branch to other commits with `git branch`")
     }
 
+    name == "tag" -> {
+        Verdict.AddsCommits("may create or move a tag with `git tag`")
+    }
+
     else -> {
         null
     }
@@ -54,7 +58,7 @@ fun checkSentCommits(
     try {
         val settings = Settings(pairs)
         val remote = push.remote ?: remoteOf(settings, currentBranch(push, directory))
-        val sources = sources(push, settings, remote)
+        val sources = sources(push, settings, remote).flatMap { expanded(push, it, directory) }
         if (sources.isEmpty()) null else denyEmptyCommits(push, sources, remote, directory)
     } catch (unanswered: Unanswered) {
         Verdict.Deny(
@@ -77,6 +81,16 @@ private fun sources(
             else -> listOf("HEAD")
         }
     return refspecs.map { it.removePrefix("+").substringBefore(':') }.filter { it.isNotEmpty() }
+}
+
+private fun expanded(
+    push: Push,
+    source: String,
+    directory: String?,
+) = if (source == EVERY_TAG) {
+    lines(git(push, listOf("for-each-ref", "--format=%(refname)", TAG_REF), directory))
+} else {
+    listOf(source)
 }
 
 private fun denyEmptyCommits(
