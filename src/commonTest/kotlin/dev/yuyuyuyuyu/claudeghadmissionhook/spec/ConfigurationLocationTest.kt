@@ -12,8 +12,12 @@ class ConfigurationLocationTest {
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             sandbox.environment(name = "XDG_CONFIG_HOME", value = null)
             sandbox.write(
-                path = "${sandbox.root}/home/.config/claude-gh-admission-hook/config.json",
-                text = """{"allow": ["pushToNonDefaultBranch"]}""",
+                path = "${sandbox.root}/home/.config/claude-gh-admission-hook/config.toml",
+                text =
+                    """
+                    [git]
+                    pushToNonDefaultBranch = "allow"
+                    """.trimIndent(),
             )
             val input =
                 """{"cwd":"${sandbox.repositoryPath}","tool_name":"Bash","tool_input":""" +
@@ -33,8 +37,12 @@ class ConfigurationLocationTest {
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             sandbox.environment(name = "XDG_CONFIG_HOME", value = "${sandbox.root}/xdg")
             sandbox.write(
-                path = "${sandbox.root}/xdg/claude-gh-admission-hook/config.json",
-                text = """{"allow": ["pushToNonDefaultBranch"]}""",
+                path = "${sandbox.root}/xdg/claude-gh-admission-hook/config.toml",
+                text =
+                    """
+                    [git]
+                    pushToNonDefaultBranch = "allow"
+                    """.trimIndent(),
             )
             val input =
                 """{"cwd":"${sandbox.repositoryPath}","tool_name":"Bash","tool_input":""" +

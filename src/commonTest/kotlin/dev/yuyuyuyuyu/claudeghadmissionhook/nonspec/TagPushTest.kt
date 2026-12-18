@@ -7,9 +7,21 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-private const val BRANCH_AND_TAG_PUSHES = """{"allow": ["pushToNonDefaultBranch", "pushTag"]}"""
-private const val TAG_PUSHES_ONLY = """{"allow": ["pushTag"]}"""
-private const val EVERY_PUSH = """{"allow": ["pushToNonDefaultBranch", "forcePushToNonDefaultBranch", "pushTag"]}"""
+private const val BRANCH_AND_TAG_PUSHES = """
+[git]
+pushToNonDefaultBranch = "allow"
+pushTag = "allow"
+"""
+private const val TAG_PUSHES_ONLY = """
+[git]
+pushTag = "allow"
+"""
+private const val EVERY_PUSH = """
+[git]
+pushToNonDefaultBranch = "allow"
+forcePushToNonDefaultBranch = "allow"
+pushTag = "allow"
+"""
 
 class TagPushTest {
     @Test
@@ -168,7 +180,14 @@ class TagPushTest {
     fun `should say which tag would be pushed when it asks`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
-            sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"], "ask": ["pushTag"]}""")
+            sandbox.configure(
+                configuration =
+                    """
+                    [git]
+                    pushToNonDefaultBranch = "allow"
+                    pushTag = "ask"
+                    """.trimIndent(),
+            )
             sandbox.git("tag", "v1.0.0")
 
             // Act
@@ -188,7 +207,7 @@ class TagPushTest {
     }
 
     @Test
-    fun `should say which tag would be pushed when pushTag is not enabled`() {
+    fun `should say which tag would be pushed when pushTag under git is not enabled`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
@@ -213,7 +232,7 @@ class TagPushTest {
     }
 
     @Test
-    fun `should deny a branch that tags follow when only pushTag is enabled`() {
+    fun `should deny a branch that tags follow when only pushTag under git is enabled`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = TAG_PUSHES_ONLY)
@@ -461,7 +480,7 @@ class TagPushTest {
     }
 
     @Test
-    fun `should deny mirroring when pushTag is enabled`() {
+    fun `should deny mirroring when pushTag under git is enabled`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = BRANCH_AND_TAG_PUSHES)
@@ -480,7 +499,7 @@ class TagPushTest {
     }
 
     @Test
-    fun `should deny a bare name when pushTag is enabled`() {
+    fun `should deny a bare name when pushTag under git is enabled`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = BRANCH_AND_TAG_PUSHES)

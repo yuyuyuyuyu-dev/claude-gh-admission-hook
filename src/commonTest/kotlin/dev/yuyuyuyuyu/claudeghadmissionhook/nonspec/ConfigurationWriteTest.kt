@@ -11,10 +11,16 @@ private val Sandbox.configurationFolder
 
 class ConfigurationWriteTest {
     @Test
-    fun `should deny editing the configuration when writeConfiguration is listed under deny`() {
+    fun `should deny editing the configuration when writeConfiguration under hook is set to deny`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.configure(configuration = """{"deny": ["writeConfiguration"]}""")
+            sandbox.configure(
+                configuration =
+                    """
+                    [hook]
+                    writeConfiguration = "deny"
+                    """.trimIndent(),
+            )
 
             // Act
             val outcome =
@@ -23,7 +29,7 @@ class ConfigurationWriteTest {
                         editPayload(
                             tool = "Edit",
                             field = "file_path",
-                            path = "${sandbox.configurationFolder}/config.json",
+                            path = "${sandbox.configurationFolder}/config.toml",
                         ),
                 )
 
@@ -37,10 +43,16 @@ class ConfigurationWriteTest {
     }
 
     @Test
-    fun `should let the configuration be edited without asking when writeConfiguration is allowed`() {
+    fun `should let the configuration be edited without asking when writeConfiguration under hook is allowed`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.configure(configuration = """{"allow": ["writeConfiguration"]}""")
+            sandbox.configure(
+                configuration =
+                    """
+                    [hook]
+                    writeConfiguration = "allow"
+                    """.trimIndent(),
+            )
 
             // Act
             val outcome =
@@ -49,7 +61,7 @@ class ConfigurationWriteTest {
                         editPayload(
                             tool = "Edit",
                             field = "file_path",
-                            path = "${sandbox.configurationFolder}/config.json",
+                            path = "${sandbox.configurationFolder}/config.toml",
                         ),
                 )
 
@@ -63,7 +75,7 @@ class ConfigurationWriteTest {
         // Arrange
         Sandbox().use { sandbox ->
             val payload =
-                editPayload(tool = "Write", field = "file_path", path = "${sandbox.configurationFolder}/config.json")
+                editPayload(tool = "Write", field = "file_path", path = "${sandbox.configurationFolder}/config.toml")
 
             // Act
             val outcome = sandbox.respondTo(payload = payload)
@@ -78,7 +90,7 @@ class ConfigurationWriteTest {
     fun `should ask before the configuration is edited with MultiEdit`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.configure(configuration = "{}")
+            sandbox.configure(configuration = "")
 
             // Act
             val outcome =
@@ -87,7 +99,7 @@ class ConfigurationWriteTest {
                         editPayload(
                             tool = "MultiEdit",
                             field = "file_path",
-                            path = "${sandbox.configurationFolder}/config.json",
+                            path = "${sandbox.configurationFolder}/config.toml",
                         ),
                 )
 
@@ -138,7 +150,7 @@ class ConfigurationWriteTest {
                 editPayload(
                     tool = "Edit",
                     field = "file_path",
-                    path = "claude-gh-admission-hook/config.json",
+                    path = "claude-gh-admission-hook/config.toml",
                     directory = "${sandbox.root}/home/.config",
                 )
 
@@ -154,7 +166,7 @@ class ConfigurationWriteTest {
     fun `should deny editing a relative path when no working directory comes with it`() {
         // Arrange
         Sandbox().use { sandbox ->
-            val payload = editPayload(tool = "Edit", field = "file_path", path = "config.json")
+            val payload = editPayload(tool = "Edit", field = "file_path", path = "config.toml")
 
             // Act
             val outcome = sandbox.respondTo(payload = payload)
@@ -163,7 +175,7 @@ class ConfigurationWriteTest {
             assertEquals(expected = "deny", actual = outcome.decision)
             assertContains(
                 charSequence = outcome.reason,
-                other = "`config.json` is a relative path and no working directory came with it",
+                other = "`config.toml` is a relative path and no working directory came with it",
             )
         }
     }
@@ -176,7 +188,7 @@ class ConfigurationWriteTest {
                 editPayload(
                     tool = "Edit",
                     field = "file_path",
-                    path = "${sandbox.root}/home/.config/missing/../claude-gh-admission-hook/config.json",
+                    path = "${sandbox.root}/home/.config/missing/../claude-gh-admission-hook/config.toml",
                 )
 
             // Act
@@ -191,7 +203,7 @@ class ConfigurationWriteTest {
     fun `should ask before the configuration is edited where its folder is linked from`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.write(path = "${sandbox.root}/dotfiles/hook/config.json", text = "{}\n")
+            sandbox.write(path = "${sandbox.root}/dotfiles/hook/config.toml", text = "")
             sandbox.link(
                 path = "${sandbox.root}/home/.config/claude-gh-admission-hook",
                 target = "${sandbox.root}/dotfiles/hook",
@@ -204,7 +216,7 @@ class ConfigurationWriteTest {
                         editPayload(
                             tool = "Edit",
                             field = "file_path",
-                            path = "${sandbox.root}/dotfiles/hook/config.json",
+                            path = "${sandbox.root}/dotfiles/hook/config.toml",
                         ),
                 )
 
@@ -217,10 +229,10 @@ class ConfigurationWriteTest {
     fun `should ask before the configuration is edited where the configuration file is linked from`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.write(path = "${sandbox.root}/dotfiles/hook.json", text = "{}\n")
+            sandbox.write(path = "${sandbox.root}/dotfiles/hook.toml", text = "")
             sandbox.link(
-                path = "${sandbox.root}/home/.config/claude-gh-admission-hook/config.json",
-                target = "${sandbox.root}/dotfiles/hook.json",
+                path = "${sandbox.root}/home/.config/claude-gh-admission-hook/config.toml",
+                target = "${sandbox.root}/dotfiles/hook.toml",
             )
 
             // Act
@@ -230,7 +242,7 @@ class ConfigurationWriteTest {
                         editPayload(
                             tool = "Edit",
                             field = "file_path",
-                            path = "${sandbox.root}/dotfiles/hook.json",
+                            path = "${sandbox.root}/dotfiles/hook.toml",
                         ),
                 )
 
@@ -243,7 +255,7 @@ class ConfigurationWriteTest {
     fun `should ask before the configuration is edited through a link to its folder`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.configure(configuration = "{}")
+            sandbox.configure(configuration = "")
             sandbox.link(
                 path = "${sandbox.root}/shortcut",
                 target = "${sandbox.root}/home/.config/claude-gh-admission-hook",
@@ -253,7 +265,7 @@ class ConfigurationWriteTest {
             val outcome =
                 sandbox.respondTo(
                     payload =
-                        editPayload(tool = "Edit", field = "file_path", path = "${sandbox.root}/shortcut/config.json"),
+                        editPayload(tool = "Edit", field = "file_path", path = "${sandbox.root}/shortcut/config.toml"),
                 )
 
             // Assert
@@ -274,7 +286,7 @@ class ConfigurationWriteTest {
                         editPayload(
                             tool = "Edit",
                             field = "file_path",
-                            path = "${sandbox.root}/xdg/claude-gh-admission-hook/config.json",
+                            path = "${sandbox.root}/xdg/claude-gh-admission-hook/config.toml",
                         ),
                 )
 
@@ -284,15 +296,21 @@ class ConfigurationWriteTest {
     }
 
     @Test
-    fun `should deny a shell command that names the configuration folder even when writeConfiguration is allowed`() {
+    fun `should deny a shell command that names the configuration folder even when writes to it are allowed`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.configure(configuration = """{"allow": ["writeConfiguration"]}""")
+            sandbox.configure(
+                configuration =
+                    """
+                    [hook]
+                    writeConfiguration = "allow"
+                    """.trimIndent(),
+            )
 
             // Act
             val outcome =
                 sandbox.respondTo(
-                    payload = bashPayload(command = "echo '{}' > ~/.config/claude-gh-admission-hook/config.json"),
+                    payload = bashPayload(command = "echo '{}' > ~/.config/claude-gh-admission-hook/config.toml"),
                 )
 
             // Assert
@@ -361,7 +379,7 @@ class ConfigurationWriteTest {
     fun `should deny a shell command that names the configuration folder on its own`() {
         // Arrange
         Sandbox().use { sandbox ->
-            val payload = bashPayload(command = "cd ~/.config && cat claude-gh-admission-hook/config.json")
+            val payload = bashPayload(command = "cd ~/.config && cat claude-gh-admission-hook/config.toml")
 
             // Act
             val outcome = sandbox.respondTo(payload = payload)
@@ -376,7 +394,7 @@ class ConfigurationWriteTest {
         // Arrange
         Sandbox().use { sandbox ->
             val payload =
-                bashPayload(command = """echo x > "${'$'}XDG_CONFIG_HOME"/claude-gh-admission-hook/config.json""")
+                bashPayload(command = """echo x > "${'$'}XDG_CONFIG_HOME"/claude-gh-admission-hook/config.toml""")
 
             // Act
             val outcome = sandbox.respondTo(payload = payload)
@@ -390,7 +408,7 @@ class ConfigurationWriteTest {
     fun `should deny a shell command that names the configuration folder under a glob`() {
         // Arrange
         Sandbox().use { sandbox ->
-            val payload = bashPayload(command = "cat ~/*/claude-gh-admission-hook/config.json")
+            val payload = bashPayload(command = "cat ~/*/claude-gh-admission-hook/config.toml")
 
             // Act
             val outcome = sandbox.respondTo(payload = payload)
@@ -405,7 +423,7 @@ class ConfigurationWriteTest {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.environment(name = "XDG_CONFIG_HOME", value = "${sandbox.root}/xdg")
-            val payload = bashPayload(command = "rm ${sandbox.root}/xdg/claude-gh-admission-hook/config.json")
+            val payload = bashPayload(command = "rm ${sandbox.root}/xdg/claude-gh-admission-hook/config.toml")
 
             // Act
             val outcome = sandbox.respondTo(payload = payload)
@@ -423,7 +441,7 @@ class ConfigurationWriteTest {
                 editPayload(
                     tool = "Write",
                     field = "file_path",
-                    path = "${sandbox.root}/home/.Config/CLAUDE-GH-ADMISSION-HOOK/config.json",
+                    path = "${sandbox.root}/home/.Config/CLAUDE-GH-ADMISSION-HOOK/config.toml",
                 )
 
             // Act
@@ -438,7 +456,7 @@ class ConfigurationWriteTest {
     fun `should deny a shell command that names the configuration folder under another letter case`() {
         // Arrange
         Sandbox().use { sandbox ->
-            val payload = bashPayload(command = "cat > ~/.Config/CLAUDE-GH-ADMISSION-HOOK/config.json")
+            val payload = bashPayload(command = "cat > ~/.Config/CLAUDE-GH-ADMISSION-HOOK/config.toml")
 
             // Act
             val outcome = sandbox.respondTo(payload = payload)

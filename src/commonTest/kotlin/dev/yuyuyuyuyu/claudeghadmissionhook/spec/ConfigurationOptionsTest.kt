@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 
 class ConfigurationOptionsTest {
     @Test
-    fun `should let pushToNonDefaultBranch be set to allow or ask or deny`() {
+    fun `should let pushToNonDefaultBranch under git be set to allow or ask or deny`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             val input =
@@ -16,18 +16,24 @@ class ConfigurationOptionsTest {
 
             // Act
             val decisions =
-                DECISION_FOR_EACH_LIST.keys.associateWith { list ->
-                    sandbox.configure(configuration = """{"$list": ["pushToNonDefaultBranch"]}""")
+                DECISION_FOR_EACH_RULE.keys.associateWith { rule ->
+                    sandbox.configure(
+                        configuration =
+                            """
+                            [git]
+                            pushToNonDefaultBranch = "$rule"
+                            """.trimIndent(),
+                    )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
                 }
 
             // Assert
-            assertEquals(expected = DECISION_FOR_EACH_LIST, actual = decisions)
+            assertEquals(expected = DECISION_FOR_EACH_RULE, actual = decisions)
         }
     }
 
     @Test
-    fun `should let forcePushToNonDefaultBranch be set to allow or ask or deny`() {
+    fun `should let forcePushToNonDefaultBranch under git be set to allow or ask or deny`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             val input =
@@ -36,18 +42,24 @@ class ConfigurationOptionsTest {
 
             // Act
             val decisions =
-                DECISION_FOR_EACH_LIST.keys.associateWith { list ->
-                    sandbox.configure(configuration = """{"$list": ["forcePushToNonDefaultBranch"]}""")
+                DECISION_FOR_EACH_RULE.keys.associateWith { rule ->
+                    sandbox.configure(
+                        configuration =
+                            """
+                            [git]
+                            forcePushToNonDefaultBranch = "$rule"
+                            """.trimIndent(),
+                    )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
                 }
 
             // Assert
-            assertEquals(expected = DECISION_FOR_EACH_LIST, actual = decisions)
+            assertEquals(expected = DECISION_FOR_EACH_RULE, actual = decisions)
         }
     }
 
     @Test
-    fun `should let pushTag be set to allow or ask or deny`() {
+    fun `should let pushTag under git be set to allow or ask or deny`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             sandbox.git("tag", "v1.0.0")
@@ -57,18 +69,24 @@ class ConfigurationOptionsTest {
 
             // Act
             val decisions =
-                DECISION_FOR_EACH_LIST.keys.associateWith { list ->
-                    sandbox.configure(configuration = """{"$list": ["pushTag"]}""")
+                DECISION_FOR_EACH_RULE.keys.associateWith { rule ->
+                    sandbox.configure(
+                        configuration =
+                            """
+                            [git]
+                            pushTag = "$rule"
+                            """.trimIndent(),
+                    )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
                 }
 
             // Assert
-            assertEquals(expected = DECISION_FOR_EACH_LIST, actual = decisions)
+            assertEquals(expected = DECISION_FOR_EACH_RULE, actual = decisions)
         }
     }
 
     @Test
-    fun `should let createDraftPullRequest be set to allow or ask or deny`() {
+    fun `should let createDraft under pr be set to allow or ask or deny`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
@@ -78,18 +96,24 @@ class ConfigurationOptionsTest {
 
             // Act
             val decisions =
-                DECISION_FOR_EACH_LIST.keys.associateWith { list ->
-                    sandbox.configure(configuration = """{"$list": ["createDraftPullRequest"]}""")
+                DECISION_FOR_EACH_RULE.keys.associateWith { rule ->
+                    sandbox.configure(
+                        configuration =
+                            """
+                            [pr]
+                            createDraft = "$rule"
+                            """.trimIndent(),
+                    )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
                 }
 
             // Assert
-            assertEquals(expected = DECISION_FOR_EACH_LIST, actual = decisions)
+            assertEquals(expected = DECISION_FOR_EACH_RULE, actual = decisions)
         }
     }
 
     @Test
-    fun `should let editDraftPullRequest be set to allow or ask or deny`() {
+    fun `should let editDraft under pr be set to allow or ask or deny`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
@@ -99,18 +123,24 @@ class ConfigurationOptionsTest {
 
             // Act
             val decisions =
-                DECISION_FOR_EACH_LIST.keys.associateWith { list ->
-                    sandbox.configure(configuration = """{"$list": ["editDraftPullRequest"]}""")
+                DECISION_FOR_EACH_RULE.keys.associateWith { rule ->
+                    sandbox.configure(
+                        configuration =
+                            """
+                            [pr]
+                            editDraft = "$rule"
+                            """.trimIndent(),
+                    )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
                 }
 
             // Assert
-            assertEquals(expected = DECISION_FOR_EACH_LIST, actual = decisions)
+            assertEquals(expected = DECISION_FOR_EACH_RULE, actual = decisions)
         }
     }
 
     @Test
-    fun `should let createDraftRelease be set to allow or ask or deny`() {
+    fun `should let createDraft under release be set to allow or ask or deny`() {
         // Arrange
         Sandbox().use { sandbox ->
             val input =
@@ -119,18 +149,24 @@ class ConfigurationOptionsTest {
 
             // Act
             val decisions =
-                DECISION_FOR_EACH_LIST.keys.associateWith { list ->
-                    sandbox.configure(configuration = """{"$list": ["createDraftRelease"]}""")
+                DECISION_FOR_EACH_RULE.keys.associateWith { rule ->
+                    sandbox.configure(
+                        configuration =
+                            """
+                            [release]
+                            createDraft = "$rule"
+                            """.trimIndent(),
+                    )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
                 }
 
             // Assert
-            assertEquals(expected = DECISION_FOR_EACH_LIST, actual = decisions)
+            assertEquals(expected = DECISION_FOR_EACH_RULE, actual = decisions)
         }
     }
 
     @Test
-    fun `should let editDraftRelease be set to allow or ask or deny`() {
+    fun `should let editDraft under release be set to allow or ask or deny`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_RELEASE)
@@ -140,39 +176,51 @@ class ConfigurationOptionsTest {
 
             // Act
             val decisions =
-                DECISION_FOR_EACH_LIST.keys.associateWith { list ->
-                    sandbox.configure(configuration = """{"$list": ["editDraftRelease"]}""")
+                DECISION_FOR_EACH_RULE.keys.associateWith { rule ->
+                    sandbox.configure(
+                        configuration =
+                            """
+                            [release]
+                            editDraft = "$rule"
+                            """.trimIndent(),
+                    )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
                 }
 
             // Assert
-            assertEquals(expected = DECISION_FOR_EACH_LIST, actual = decisions)
+            assertEquals(expected = DECISION_FOR_EACH_RULE, actual = decisions)
         }
     }
 
     @Test
-    fun `should let writeConfiguration be set to allow or ask or deny`() {
+    fun `should let writeConfiguration under hook be set to allow or ask or deny`() {
         // Arrange
         Sandbox().use { sandbox ->
             val input =
                 """{"cwd":"${sandbox.root}","tool_name":"Edit","tool_input":""" +
-                    """{"file_path":"${sandbox.root}/home/.config/claude-gh-admission-hook/config.json",""" +
+                    """{"file_path":"${sandbox.root}/home/.config/claude-gh-admission-hook/config.toml",""" +
                     """"old_string":"allow","new_string":"ask"}}"""
 
             // Act
             val decisions =
-                DECISION_FOR_EACH_LIST.keys.associateWith { list ->
-                    sandbox.configure(configuration = """{"$list": ["writeConfiguration"]}""")
+                DECISION_FOR_EACH_RULE.keys.associateWith { rule ->
+                    sandbox.configure(
+                        configuration =
+                            """
+                            [hook]
+                            writeConfiguration = "$rule"
+                            """.trimIndent(),
+                    )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
                 }
 
             // Assert
-            assertEquals(expected = DECISION_FOR_EACH_LIST, actual = decisions)
+            assertEquals(expected = DECISION_FOR_EACH_RULE, actual = decisions)
         }
     }
 }
 
-private val DECISION_FOR_EACH_LIST = mapOf("allow" to null, "ask" to "ask", "deny" to "deny")
+private val DECISION_FOR_EACH_RULE = mapOf("allow" to null, "ask" to "ask", "deny" to "deny")
 
 private val GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY =
     listOf(

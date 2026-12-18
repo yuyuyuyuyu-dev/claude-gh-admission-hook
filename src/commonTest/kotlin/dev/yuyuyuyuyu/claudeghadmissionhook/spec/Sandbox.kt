@@ -69,7 +69,7 @@ class Sandbox(
     }
 
     fun configure(configuration: String) {
-        write(path = "$home/.config/claude-gh-admission-hook/config.json", text = configuration)
+        write(path = "$home/.config/claude-gh-admission-hook/config.toml", text = configuration)
     }
 
     fun write(

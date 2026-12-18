@@ -23,13 +23,19 @@ class DefaultConfigurationTest {
     }
 
     @Test
-    fun `should ask before the configuration of this hook is edited when writeConfiguration is not set`() {
+    fun `should ask before the configuration of this hook is edited when writeConfiguration under hook is not set`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
+            sandbox.configure(
+                configuration =
+                    """
+                    [git]
+                    pushToNonDefaultBranch = "allow"
+                    """.trimIndent(),
+            )
             val input =
                 """{"cwd":"${sandbox.root}","tool_name":"Edit","tool_input":""" +
-                    """{"file_path":"${sandbox.root}/home/.config/claude-gh-admission-hook/config.json",""" +
+                    """{"file_path":"${sandbox.root}/home/.config/claude-gh-admission-hook/config.toml",""" +
                     """"old_string":"allow","new_string":"ask"}}"""
 
             // Act
