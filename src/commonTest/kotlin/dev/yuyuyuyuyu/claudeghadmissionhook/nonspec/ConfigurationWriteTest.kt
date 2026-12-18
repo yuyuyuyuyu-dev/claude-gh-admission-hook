@@ -11,14 +11,14 @@ private val Sandbox.configurationFolder
 
 class ConfigurationWriteTest {
     @Test
-    fun `should deny editing the configuration when writeConfiguration under hook is set to deny`() {
+    fun `should deny editing the configuration when write-configuration under hook is set to deny`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(
                 configuration =
                     """
                     [hook]
-                    writeConfiguration = "deny"
+                    write-configuration = "deny"
                     """.trimIndent(),
             )
 
@@ -43,14 +43,14 @@ class ConfigurationWriteTest {
     }
 
     @Test
-    fun `should let the configuration be edited without asking when writeConfiguration under hook is allowed`() {
+    fun `should let the configuration be edited without asking when write-configuration under hook is allowed`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(
                 configuration =
                     """
                     [hook]
-                    writeConfiguration = "allow"
+                    write-configuration = "allow"
                     """.trimIndent(),
             )
 
@@ -303,7 +303,7 @@ class ConfigurationWriteTest {
                 configuration =
                     """
                     [hook]
-                    writeConfiguration = "allow"
+                    write-configuration = "allow"
                     """.trimIndent(),
             )
 

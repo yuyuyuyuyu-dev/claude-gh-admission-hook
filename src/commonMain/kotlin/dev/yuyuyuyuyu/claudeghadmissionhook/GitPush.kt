@@ -76,7 +76,7 @@ private fun writesOf(
     push: Push,
     verdict: Verdict,
 ): Verdict {
-    val branchWrite = if (push.forced) Write.FORCE_PUSH_TO_NON_DEFAULT_BRANCH else Write.PUSH_TO_NON_DEFAULT_BRANCH
+    val branchWrite = if (push.forced) Write.FORCE_PUSH_NON_DEFAULT_BRANCH else Write.PUSH_NON_DEFAULT_BRANCH
     val branchVerdict =
         if (push.sendsBranches || push.whyTagsAreSent == null) Verdict.Writes(branchWrite, verdict) else verdict
     return push.whyTagsAreSent?.let { Verdict.Writes(Write.PUSH_TAG, branchVerdict, because = it) } ?: branchVerdict
@@ -124,6 +124,7 @@ fun judge(
     push: Push,
     directory: String?,
     enabled: (Write) -> Boolean,
+    access: Access,
 ): List<Verdict> {
     val found =
         try {
@@ -143,13 +144,20 @@ fun judge(
         configured.filterIsInstance<Verdict.Exempted>().find { !enabled(it.write) }?.let { exempted ->
             Verdict.Deny(notEnabled(write = exempted.write, because = exempted.reason))
         }
-    val denial =
+    val forced = push.forced || configured.any { it is Verdict.Exempted && it.write == FORCED_WRITE }
+    val destination =
         configured.find { it is Verdict.Deny }
             ?: disabled
-            ?: checkDestination(push, settings, directory)
+            ?: checkDestination(push = push, pairs = settings, directory = directory, forced = forced)
+    val denial =
+        destination?.takeIf { it is Verdict.Deny }
             ?: checkSentCommits(push, settings, directory)
-    return denial?.let(::listOf) ?: (configured + listOfNotNull(branchVerdict(push, configured), tagVerdict(push)))
+            ?: checkAccess(push = push, pairs = settings, directory = directory, access = access)
+    val branch = if (destination == null) branchVerdict(push, configured) else null
+    return denial?.let(::listOf) ?: (configured + listOfNotNull(destination, branch, tagVerdict(push)))
 }
+
+private val FORCED_WRITE = Write.FORCE_PUSH_NON_DEFAULT_BRANCH
 
 private fun branchVerdict(
     push: Push,
@@ -159,7 +167,7 @@ private fun branchVerdict(
         null
     }
 
-    configured.any { it is Verdict.Exempted && it.write == Write.FORCE_PUSH_TO_NON_DEFAULT_BRANCH } -> {
+    configured.any { it is Verdict.Exempted && it.write == Write.FORCE_PUSH_NON_DEFAULT_BRANCH } -> {
         null
     }
 
@@ -168,7 +176,7 @@ private fun branchVerdict(
     }
 
     else -> {
-        Verdict.Exempted(Write.PUSH_TO_NON_DEFAULT_BRANCH, "`git push` would push a non-default branch.")
+        Verdict.Exempted(Write.PUSH_NON_DEFAULT_BRANCH, "`git push` would push a non-default branch.")
     }
 }
 

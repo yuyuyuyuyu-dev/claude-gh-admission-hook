@@ -2,6 +2,7 @@ package dev.yuyuyuyuyu.claudeghadmissionhook
 
 private val REPO_FLAGS = listOf("-R", "--repo")
 private val DRAFT_FLAGS = listOf("-d", "--draft")
+private val VERIFY_TAG_FLAGS = listOf("--verify-tag")
 private val TRUE_VALUES = listOf("1", "t", "T", "true", "TRUE", "True")
 
 private val REPOSITORY = Regex("""^([A-Za-z0-9.-]+)/([A-Za-z0-9._-]+)/([A-Za-z0-9._-]+)\z""")
@@ -174,6 +175,8 @@ class Value(
 class Arguments {
     var draft: Boolean? = null
         private set
+    var verifiesTag = false
+        private set
     private var repository: Value? = null
     val words = mutableListOf<String>()
 
@@ -194,6 +197,8 @@ class Arguments {
     ) {
         if (name in DRAFT_FLAGS) {
             draft = value == null || value.text in TRUE_VALUES
+        } else if (name in VERIFY_TAG_FLAGS) {
+            verifiesTag = value == null || value.text in TRUE_VALUES
         } else if (name in REPO_FLAGS) {
             repository = value
         }
@@ -235,12 +240,12 @@ fun checkExceptional(
         try {
             ArgumentReader(command, args).read()
         } catch (unreadable: Unreadable) {
-            return unreadable(named, unreadable.problem)
+            return Verdict.Writes(command.write, unreadable(named, unreadable.problem))
         }
     return if (arguments.words.take(command.path.size) == command.path) {
         command.judge(arguments)
     } else {
-        unreadable(named, "`$named` could not be found among them.")
+        Verdict.Writes(command.write, unreadable(named, "`$named` could not be found among them."))
     }
 }
 
@@ -248,7 +253,7 @@ private fun unreadable(
     named: String,
     problem: String,
 ) = Verdict.Deny(
-    "`gh $named` is put to the user only when this hook can read every argument of it, and here it cannot: " +
+    "`gh $named` is let through only when this hook can read every argument of it, and here it cannot: " +
         problem,
 )
 
@@ -389,30 +394,17 @@ private fun valueOf(token: Token): Value {
 }
 
 private fun createdPullRequest(arguments: Arguments): Verdict {
-    val repository = arguments.namedRepository()
-    return when {
-        arguments.draft != true -> {
-            Verdict.Deny(
-                "`gh pr create` would open a pull request that is ready for review, because --draft is not in " +
-                    "effect. Only a draft pull request may be created: pass --draft, and leave marking it as " +
-                    "ready to the user.",
-            )
-        }
-
-        repository == null -> {
-            Verdict.Deny(
-                "`gh pr create` is only allowed in a repository the user owns, and this hook has to look up the " +
-                    "owner of the very repository the pull request would be opened in, which it can only be sure " +
-                    "of when the command names it in full. Left to itself, gh may pick another repository, such " +
-                    "as the one a fork was made from. Name that repository in full: pass -R HOST/OWNER/REPO, for " +
-                    "example -R github.com/OWNER/REPO." + arguments.repositoryInFull(),
-            )
-        }
-
-        else -> {
-            Verdict.AskIfOwnRepository(NewPullRequest(repository))
-        }
-    }
+    val write = if (arguments.draft == true) Write.CREATE_DRAFT_PULL_REQUEST else Write.CREATE_PULL_REQUEST
+    val created = if (write == Write.CREATE_DRAFT_PULL_REQUEST) "a draft pull request" else "a pull request"
+    return Verdict.Writes(
+        write,
+        Verdict.AskIfAccessible(
+            repository = arguments.namedRepository(),
+            command = "gh pr create",
+            hint = arguments.repositoryInFull(),
+            then = listOf(Verdict.Exempted(write, "`gh pr create` would open $created.")),
+        ),
+    )
 }
 
 private fun editedPullRequest(arguments: Arguments): Verdict {
@@ -422,17 +414,18 @@ private fun editedPullRequest(arguments: Arguments): Verdict {
     return when {
         number == null -> {
             Verdict.Deny(
-                "`gh pr edit` is only allowed for a draft pull request, and this hook can only look one up by its " +
-                    "number: with no number, or with a branch or a URL in its place, it cannot be sure which pull " +
-                    "request the command would edit. Name the pull request by its number, as in " +
-                    "`gh pr edit 123 -R github.com/OWNER/REPO`." + numbered(selector.orEmpty(), repository),
+                "`gh pr edit` is let through only after this hook has looked up whether the pull request is a " +
+                    "draft, and it can only look one up by its number: with no number, or with a branch or a URL in " +
+                    "its place, it cannot be sure which pull request the command would edit. Name the pull request " +
+                    "by its number, as in `gh pr edit 123 -R github.com/OWNER/REPO`." +
+                    numbered(selector.orEmpty(), repository),
             )
         }
 
         repository == null -> {
             Verdict.Deny(
-                "`gh pr edit` is only allowed for a draft pull request, and this hook has to look the pull request " +
-                    "up in the very repository the command would edit, which it can only be sure of when the " +
+                "`gh pr edit` is let through only after this hook has looked up whether the pull request is a " +
+                    "draft, in the very repository the command would edit, which it can only be sure of when the " +
                     "command names it in full. Name that repository in full: pass -R HOST/OWNER/REPO, for example " +
                     "-R github.com/OWNER/REPO." + arguments.repositoryInFull(),
             )
@@ -441,7 +434,7 @@ private fun editedPullRequest(arguments: Arguments): Verdict {
         else -> {
             Verdict.AskIfDraftPullRequest(PullRequest(repository, number))
         }
-    }
+    }.let { Verdict.Writes(Write.EDIT_DRAFT_PULL_REQUEST, it) }
 }
 
 private fun numbered(
@@ -463,15 +456,31 @@ private fun inFull(url: String): String? {
     return "$host/$owner/$name"
 }
 
-private fun createdRelease(arguments: Arguments) =
-    if (arguments.draft == true) {
-        Verdict.Exempted(Write.CREATE_DRAFT_RELEASE, "`gh release create` would save a draft release.")
-    } else {
-        Verdict.Deny(
-            "`gh release create` would publish a release, because --draft is not in effect. Only a draft release " +
-                "may be created: pass --draft, and leave publishing it to the user.",
+private fun createdRelease(arguments: Arguments): Verdict {
+    val draft = arguments.draft == true
+    val write = if (draft) Write.CREATE_DRAFT_RELEASE else Write.CREATE_RELEASE
+    val tagged =
+        if (draft || arguments.verifiesTag) {
+            null
+        } else {
+            "`gh release create` would also create the tag on the remote if it is not there yet, because " +
+                "--verify-tag is not in effect."
+        }
+    val created = if (draft) "save a draft release" else "publish a release"
+    val exempted =
+        listOfNotNull(
+            Verdict.Exempted(write, "`gh release create` would $created."),
+            tagged?.let { Verdict.Exempted(Write.PUSH_TAG, it) },
         )
-    }
+    val accessible =
+        Verdict.AskIfAccessible(
+            repository = arguments.namedRepository(),
+            command = "gh release create",
+            hint = arguments.repositoryInFull(),
+            then = exempted,
+        )
+    return Verdict.Writes(write, tagged?.let { Verdict.Writes(Write.PUSH_TAG, accessible, because = it) } ?: accessible)
+}
 
 private fun editedRelease(arguments: Arguments): Verdict {
     val tag = arguments.words.getOrNull(2)
@@ -487,8 +496,8 @@ private fun editedRelease(arguments: Arguments): Verdict {
 
         tag == null -> {
             Verdict.Deny(
-                "`gh release edit` names no release, so there is nothing this hook can show to be a draft. Give " +
-                    "the tag of the draft release to edit, as in `gh release edit TAG -R HOST/OWNER/REPO`.",
+                "`gh release edit` names no release, so there is nothing this hook can look up. Give the tag of the " +
+                    "release to edit, as in `gh release edit TAG -R HOST/OWNER/REPO`.",
             )
         }
 
@@ -502,9 +511,9 @@ private fun editedRelease(arguments: Arguments): Verdict {
 
         repository == null -> {
             Verdict.Deny(
-                "`gh release edit` is only allowed for a draft release, and this hook has to look the release up " +
-                    "in the very repository the command would edit, which it can only be sure of when the command " +
-                    "names it in full. Name that repository in full: pass -R HOST/OWNER/REPO, for example " +
+                "`gh release edit` is let through only after this hook has looked up whether the release is a " +
+                    "draft, in the very repository the command would edit, which it can only be sure of when the " +
+                    "command names it in full. Name that repository in full: pass -R HOST/OWNER/REPO, for example " +
                     "-R github.com/OWNER/REPO." + arguments.repositoryInFull(),
             )
         }
@@ -512,5 +521,5 @@ private fun editedRelease(arguments: Arguments): Verdict {
         else -> {
             Verdict.AskIfDraftRelease(Release(repository, tag))
         }
-    }
+    }.let { Verdict.Writes(Write.EDIT_DRAFT_RELEASE, it) }
 }

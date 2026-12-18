@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 
 class ConfigurationOptionsTest {
     @Test
-    fun `should let pushToNonDefaultBranch under git be set to allow or ask or deny`() {
+    fun `should let push-non-default under branch be set to allow or ask or deny`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             val input =
@@ -20,8 +20,8 @@ class ConfigurationOptionsTest {
                     sandbox.configure(
                         configuration =
                             """
-                            [git]
-                            pushToNonDefaultBranch = "$rule"
+                            [github.repository.branch]
+                            push-non-default = "$rule"
                             """.trimIndent(),
                     )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
@@ -33,7 +33,7 @@ class ConfigurationOptionsTest {
     }
 
     @Test
-    fun `should let forcePushToNonDefaultBranch under git be set to allow or ask or deny`() {
+    fun `should let force-push-non-default under branch be set to allow or ask or deny`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             val input =
@@ -46,8 +46,8 @@ class ConfigurationOptionsTest {
                     sandbox.configure(
                         configuration =
                             """
-                            [git]
-                            forcePushToNonDefaultBranch = "$rule"
+                            [github.repository.branch]
+                            force-push-non-default = "$rule"
                             """.trimIndent(),
                     )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
@@ -59,7 +59,7 @@ class ConfigurationOptionsTest {
     }
 
     @Test
-    fun `should let pushTag under git be set to allow or ask or deny`() {
+    fun `should let push under tag be set to allow or ask or deny`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             sandbox.git("tag", "v1.0.0")
@@ -73,8 +73,8 @@ class ConfigurationOptionsTest {
                     sandbox.configure(
                         configuration =
                             """
-                            [git]
-                            pushTag = "$rule"
+                            [github.repository.tag]
+                            push = "$rule"
                             """.trimIndent(),
                     )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
@@ -86,7 +86,7 @@ class ConfigurationOptionsTest {
     }
 
     @Test
-    fun `should let createDraft under pr be set to allow or ask or deny`() {
+    fun `should let create-draft under pull-request be set to allow or ask or deny`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
@@ -100,8 +100,8 @@ class ConfigurationOptionsTest {
                     sandbox.configure(
                         configuration =
                             """
-                            [pr]
-                            createDraft = "$rule"
+                            [github.repository.pull-request]
+                            create-draft = "$rule"
                             """.trimIndent(),
                     )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
@@ -113,7 +113,7 @@ class ConfigurationOptionsTest {
     }
 
     @Test
-    fun `should let editDraft under pr be set to allow or ask or deny`() {
+    fun `should let edit-draft under pull-request be set to allow or ask or deny`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_PULL_REQUEST)
@@ -127,8 +127,8 @@ class ConfigurationOptionsTest {
                     sandbox.configure(
                         configuration =
                             """
-                            [pr]
-                            editDraft = "$rule"
+                            [github.repository.pull-request]
+                            edit-draft = "$rule"
                             """.trimIndent(),
                     )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
@@ -140,12 +140,13 @@ class ConfigurationOptionsTest {
     }
 
     @Test
-    fun `should let createDraft under release be set to allow or ask or deny`() {
+    fun `should let create-draft under release be set to allow or ask or deny`() {
         // Arrange
         Sandbox().use { sandbox ->
+            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
             val input =
                 """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
-                    """{"command":"gh release create v1.0.0 --draft --title x --notes y"}}"""
+                    """{"command":"gh release create v1.0.0 -R github.com/owner/repo --draft --title x --notes y"}}"""
 
             // Act
             val decisions =
@@ -153,8 +154,8 @@ class ConfigurationOptionsTest {
                     sandbox.configure(
                         configuration =
                             """
-                            [release]
-                            createDraft = "$rule"
+                            [github.repository.release]
+                            create-draft = "$rule"
                             """.trimIndent(),
                     )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
@@ -166,7 +167,7 @@ class ConfigurationOptionsTest {
     }
 
     @Test
-    fun `should let editDraft under release be set to allow or ask or deny`() {
+    fun `should let edit-draft under release be set to allow or ask or deny`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.gitHub(answers = GITHUB_WITH_A_DRAFT_RELEASE)
@@ -180,8 +181,8 @@ class ConfigurationOptionsTest {
                     sandbox.configure(
                         configuration =
                             """
-                            [release]
-                            editDraft = "$rule"
+                            [github.repository.release]
+                            edit-draft = "$rule"
                             """.trimIndent(),
                     )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
@@ -193,7 +194,7 @@ class ConfigurationOptionsTest {
     }
 
     @Test
-    fun `should let writeConfiguration under hook be set to allow or ask or deny`() {
+    fun `should let write-configuration under hook be set to allow or ask or deny`() {
         // Arrange
         Sandbox().use { sandbox ->
             val input =
@@ -208,7 +209,7 @@ class ConfigurationOptionsTest {
                         configuration =
                             """
                             [hook]
-                            writeConfiguration = "$rule"
+                            write-configuration = "$rule"
                             """.trimIndent(),
                     )
                     permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
@@ -236,5 +237,6 @@ private val GITHUB_WITH_A_DRAFT_PULL_REQUEST =
 private val GITHUB_WITH_A_DRAFT_RELEASE =
     listOf(
         GitHubAnswer(arguments = "release *", output = "true\n"),
+        GitHubAnswer(arguments = "api --hostname github.com graphql *", output = "owner owner\n"),
         GitHubAnswer(arguments = "api *", output = "HTTP/2.0 404 Not Found\n"),
     )

@@ -24,8 +24,9 @@ class DefaultBranchTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "`git push` would push to main, which is the default branch of origin. Only a non-default branch " +
-                        "may be pushed: create one with `git switch -c NON-DEFAULT-BRANCH`, and push it with `git " +
+                    "`git push` would push to main, which is the default branch of origin. This command would push " +
+                        "to the default branch, a write the user has not enabled. Pushing a non-default branch is " +
+                        "enabled instead: create one with `git switch -c NON-DEFAULT-BRANCH`, and push it with `git " +
                         "push -u origin refs/heads/NON-DEFAULT-BRANCH`.",
             )
         }

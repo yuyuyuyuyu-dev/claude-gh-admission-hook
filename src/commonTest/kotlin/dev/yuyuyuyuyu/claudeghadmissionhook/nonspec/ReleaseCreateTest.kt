@@ -11,11 +11,13 @@ class ReleaseCreateTest {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
+            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
             // Act
             val outcome =
                 sandbox.respondTo(
                     payload =
-                        """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 -d """ +
+                        """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 """ +
+                            """-R github.com/owner/repo -d """ +
                             """--generate-notes"}}""",
                 )
 
@@ -29,11 +31,13 @@ class ReleaseCreateTest {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
+            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
             // Act
             val outcome =
                 sandbox.respondTo(
                     payload =
-                        """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 --draft """ +
+                        """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 """ +
+                            """-R github.com/owner/repo --draft """ +
                             """dist/app.tar.gz"}}""",
                 )
 
@@ -47,11 +51,13 @@ class ReleaseCreateTest {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
+            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
             // Act
             val outcome =
                 sandbox.respondTo(
                     payload =
-                        """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 --draft """ +
+                        """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 """ +
+                            """-R github.com/owner/repo --draft """ +
                             """--notes \"${'$'}(cat notes.md)\""}}""",
                 )
 
@@ -65,11 +71,13 @@ class ReleaseCreateTest {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
+            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
             // Act
             val outcome =
                 sandbox.respondTo(
                     payload =
                         """{"tool_name":"Bash","tool_input":{"command":"bash -c \"gh release create v1.0.0 """ +
+                            """-R github.com/owner/repo """ +
                             """--draft\""}}""",
                 )
 
@@ -83,11 +91,13 @@ class ReleaseCreateTest {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
+            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
             // Act
             val outcome =
                 sandbox.respondTo(
                     payload =
-                        """{"tool_name":"Bash","tool_input":{"command":"gh -R owner/repo release create v1.0.0 """ +
+                        """{"tool_name":"Bash","tool_input":{"command":"gh -R github.com/owner/repo """ +
+                            """release create v1.0.0 """ +
                             """--draft"}}""",
                 )
 
@@ -101,11 +111,13 @@ class ReleaseCreateTest {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
+            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
             // Act
             val outcome =
                 sandbox.respondTo(
                     payload =
-                        """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 --draft """ +
+                        """{"tool_name":"Bash","tool_input":{"command":"gh release create v1.0.0 """ +
+                            """-R github.com/owner/repo --draft """ +
                             """2>&1"}}""",
                 )
 
@@ -202,8 +214,8 @@ class ReleaseCreateTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "`gh release create` would publish a release, because --draft is not in effect. Only a draft " +
-                        "release may be created: pass --draft, and leave publishing it to the user.",
+                    "This command would publish a release, a write the user has not enabled. Creating a draft " +
+                        "release is enabled instead: pass --draft, and leave publishing it to the user.",
             )
         }
     }
@@ -226,7 +238,7 @@ class ReleaseCreateTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "`gh release create` is put to the user only when this hook can read every argument of it, and " +
+                    "`gh release create` is let through only when this hook can read every argument of it, and " +
                         "here it cannot: --title comes before `release create`, where gh may take the word after it " +
                         "for its value. Put it after `release create`.",
             )

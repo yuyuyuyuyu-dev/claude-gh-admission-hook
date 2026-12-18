@@ -127,7 +127,7 @@ class PullRequestCreateTest {
                 charSequence = outcome.reason,
                 other =
                     "github.com/owner/repo is owned by owner, not by user, whom gh is signed in as on github.com. " +
-                        "`gh pr create` is only allowed in a repository the user owns.",
+                        "`gh pr create` is only let through in a repository the user owns.",
             )
         }
     }
@@ -280,9 +280,9 @@ class PullRequestCreateTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "`gh pr create` would open a pull request that is ready for review, because --draft is not in " +
-                        "effect. Only a draft pull request may be created: pass --draft, and leave marking it as " +
-                        "ready to the user.",
+                    "This command would create a pull request that is ready for review, a write the user has not " +
+                        "enabled. Creating a draft pull request is enabled instead: pass --draft, and leave marking " +
+                        "it as ready to the user.",
             )
         }
     }
@@ -303,7 +303,7 @@ class PullRequestCreateTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "`gh pr create` is put to the user only when this hook can read every argument of it, and here " +
+                    "`gh pr create` is let through only when this hook can read every argument of it, and here " +
                         "it cannot: --title comes before `pr create`, where gh may take the word after it for its " +
                         "value. Put it after `pr create`.",
             )

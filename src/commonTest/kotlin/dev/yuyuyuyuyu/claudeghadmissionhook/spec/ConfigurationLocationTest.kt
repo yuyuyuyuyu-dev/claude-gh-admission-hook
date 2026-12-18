@@ -15,8 +15,8 @@ class ConfigurationLocationTest {
                 path = "${sandbox.root}/home/.config/claude-gh-admission-hook/config.toml",
                 text =
                     """
-                    [git]
-                    pushToNonDefaultBranch = "allow"
+                    [github.repository.branch]
+                    push-non-default = "allow"
                     """.trimIndent(),
             )
             val input =
@@ -40,8 +40,8 @@ class ConfigurationLocationTest {
                 path = "${sandbox.root}/xdg/claude-gh-admission-hook/config.toml",
                 text =
                     """
-                    [git]
-                    pushToNonDefaultBranch = "allow"
+                    [github.repository.branch]
+                    push-non-default = "allow"
                     """.trimIndent(),
             )
             val input =

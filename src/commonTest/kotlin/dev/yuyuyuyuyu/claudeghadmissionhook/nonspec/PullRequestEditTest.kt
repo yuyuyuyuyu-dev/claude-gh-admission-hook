@@ -127,7 +127,7 @@ class PullRequestEditTest {
                 charSequence = outcome.reason,
                 other =
                     "github.com/owner/repo is owned by owner, not by user, whom gh is signed in as on github.com. " +
-                        "`gh pr edit` is only allowed in a repository the user owns.",
+                        "`gh pr edit` is only let through in a repository the user owns.",
             )
         }
     }

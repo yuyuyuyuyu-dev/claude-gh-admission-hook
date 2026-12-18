@@ -7,8 +7,8 @@ private val UPSTREAM_DEFAULTS = listOf("upstream", "tracking")
 private const val SYMREF = "ref: "
 private const val DEFAULT_REMOTE = "origin"
 private const val INSTEAD =
-    "Only a non-default branch may be pushed: create one with `git switch -c NON-DEFAULT-BRANCH`, and push it with " +
-        "$PUSH_COMMAND."
+    "Push one branch by its full name instead, as in $PUSH_COMMAND, creating it first with " +
+        "`git switch -c NON-DEFAULT-BRANCH` if need be."
 
 private class Unreached(
     val reason: String,
@@ -54,6 +54,7 @@ fun checkDestination(
     push: Push,
     pairs: List<Pair<String, String>>,
     directory: String?,
+    forced: Boolean,
 ): Verdict? =
     try {
         val settings = Settings(pairs)
@@ -71,7 +72,11 @@ fun checkDestination(
         } else {
             val default = defaultBranch(push, remote, directory)
             reached.find { it == default }?.let { branch ->
-                Verdict.Deny("`git push` would push to $branch, which is the default branch of $remote. $INSTEAD")
+                Verdict.Exempted(
+                    if (forced) Write.FORCE_PUSH_BRANCH else Write.PUSH_BRANCH,
+                    "`git push` would push to $branch, which is the default branch of $remote" +
+                        if (forced) ", and it would be forced." else ".",
+                )
             }
         }
     } catch (unreached: Unreached) {

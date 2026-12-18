@@ -16,8 +16,11 @@ sealed interface Verdict {
         val reason: String,
     ) : Verdict
 
-    class AskIfOwnRepository(
-        val newPullRequest: NewPullRequest,
+    class AskIfAccessible(
+        val repository: Repository?,
+        val command: String,
+        val hint: String,
+        val then: List<Verdict>,
     ) : Verdict
 
     class AskIfDraftPullRequest(
