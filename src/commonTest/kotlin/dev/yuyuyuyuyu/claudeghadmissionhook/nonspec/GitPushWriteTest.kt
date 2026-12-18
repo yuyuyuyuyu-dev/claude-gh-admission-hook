@@ -188,7 +188,7 @@ class GitPushWriteTest {
     }
 
     @Test
-    fun `should deny a push that the git configuration makes send tags when pushTag is not enabled`() {
+    fun `should deny a push that the git configuration makes send tags when pushTag under git is not enabled`() {
         // Arrange
         Sandbox(repository = InitialRepository.EMPTY).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
@@ -292,7 +292,7 @@ class GitPushWriteTest {
     }
 
     @Test
-    fun `should deny a push that the command line makes send tags when pushTag is not enabled`() {
+    fun `should deny a push that the command line makes send tags when pushTag under git is not enabled`() {
         // Arrange
         Sandbox(repository = InitialRepository.EMPTY).use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)

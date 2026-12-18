@@ -5,6 +5,7 @@ kotlin = "2.4.21"
 kotlinx-serialization = "1.13.0"
 ktlint-gradle = "14.2.0"
 ktlintCli = "1.8.0"
+ktoml = "0.7.1"
 version-catalog-update = "1.1.2"
 
 [libraries]
@@ -12,6 +13,7 @@ kmp-process = { module = "io.matthewnelson.kmp-process:process", version.ref = "
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlintCli" }
+ktoml-core = { module = "com.akuleshov7:ktoml-core", version.ref = "ktoml" }
 
 [plugins]
 detekt = { id = "dev.detekt", version.ref = "detekt" }

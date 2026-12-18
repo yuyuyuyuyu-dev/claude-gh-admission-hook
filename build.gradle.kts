@@ -28,6 +28,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.kmp.process)
+            implementation(libs.ktoml.core)
             implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {

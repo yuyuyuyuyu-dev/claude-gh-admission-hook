@@ -47,7 +47,13 @@ class ConfigurationTest {
     fun `should deny a forced push when only pushing a non-default branch is allowed`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
-            sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
+            sandbox.configure(
+                configuration =
+                    """
+                    [git]
+                    pushToNonDefaultBranch = "allow"
+                    """.trimIndent(),
+            )
 
             // Act
             val outcome =
@@ -69,7 +75,13 @@ class ConfigurationTest {
     fun `should deny a push that the git configuration forces when only pushing a non-default branch is allowed`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
-            sandbox.configure(configuration = """{"allow": ["pushToNonDefaultBranch"]}""")
+            sandbox.configure(
+                configuration =
+                    """
+                    [git]
+                    pushToNonDefaultBranch = "allow"
+                    """.trimIndent(),
+            )
             sandbox.git("config", "remote.origin.push", "+refs/heads/feature/x:refs/heads/feature/x")
 
             // Act
@@ -188,10 +200,16 @@ class ConfigurationTest {
     }
 
     @Test
-    fun `should let a draft pull request be created without asking when createDraftPullRequest is allowed`() {
+    fun `should let a draft pull request be created without asking when createDraft under pr is allowed`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.configure(configuration = """{"allow": ["createDraftPullRequest"]}""")
+            sandbox.configure(
+                configuration =
+                    """
+                    [pr]
+                    createDraft = "allow"
+                    """.trimIndent(),
+            )
             sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
 
             // Act
@@ -206,10 +224,16 @@ class ConfigurationTest {
     }
 
     @Test
-    fun `should deny a pull request in a repository of another user when createDraftPullRequest is allowed`() {
+    fun `should deny a pull request in a repository of another user when createDraft under pr is allowed`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.configure(configuration = """{"allow": ["createDraftPullRequest"]}""")
+            sandbox.configure(
+                configuration =
+                    """
+                    [pr]
+                    createDraft = "allow"
+                    """.trimIndent(),
+            )
             sandbox.gitHub(answers = GITHUB_WHERE_ANOTHER_USER_OWNS_THE_REPOSITORY)
 
             // Act
@@ -224,10 +248,16 @@ class ConfigurationTest {
     }
 
     @Test
-    fun `should ask before pushing a non-default branch when pushToNonDefaultBranch is set to ask`() {
+    fun `should ask before pushing a non-default branch when pushToNonDefaultBranch under git is set to ask`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
-            sandbox.configure(configuration = """{"ask": ["pushToNonDefaultBranch"]}""")
+            sandbox.configure(
+                configuration =
+                    """
+                    [git]
+                    pushToNonDefaultBranch = "ask"
+                    """.trimIndent(),
+            )
 
             // Act
             val outcome =
@@ -248,10 +278,16 @@ class ConfigurationTest {
     }
 
     @Test
-    fun `should let a forced push through without asking when forcePushToNonDefaultBranch is allowed`() {
+    fun `should let a forced push through without asking when forcePushToNonDefaultBranch under git is allowed`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
-            sandbox.configure(configuration = """{"allow": ["forcePushToNonDefaultBranch"]}""")
+            sandbox.configure(
+                configuration =
+                    """
+                    [git]
+                    forcePushToNonDefaultBranch = "allow"
+                    """.trimIndent(),
+            )
 
             // Act
             val outcome =
@@ -266,47 +302,17 @@ class ConfigurationTest {
     }
 
     @Test
-    fun `should deny a write that is listed under deny as well as under allow`() {
-        // Arrange
-        Sandbox().use { sandbox ->
-            sandbox.configure(configuration = """{"allow": ["createDraftRelease"], "deny": ["createDraftRelease"]}""")
-
-            // Act
-            val outcome =
-                sandbox.respondTo(
-                    payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"),
-                )
-
-            // Assert
-            assertEquals(expected = "deny", actual = outcome.decision)
-        }
-    }
-
-    @Test
-    fun `should ask about a write that is listed under ask as well as under allow`() {
-        // Arrange
-        Sandbox().use { sandbox ->
-            sandbox.configure(configuration = """{"allow": ["createDraftRelease"], "ask": ["createDraftRelease"]}""")
-
-            // Act
-            val outcome =
-                sandbox.respondTo(
-                    payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"),
-                )
-
-            // Assert
-            assertEquals(expected = "ask", actual = outcome.decision)
-        }
-    }
-
-    @Test
     fun `should read the configuration under XDG_CONFIG_HOME when it is set`() {
         // Arrange
         Sandbox().use { sandbox ->
             val configurationHome = "${sandbox.root}/configuration"
             sandbox.write(
-                path = "$configurationHome/claude-gh-admission-hook/config.json",
-                text = """{"ask": ["createDraftRelease"]}""",
+                path = "$configurationHome/claude-gh-admission-hook/config.toml",
+                text =
+                    """
+                    [release]
+                    createDraft = "ask"
+                    """.trimIndent(),
             )
             sandbox.environment(name = "XDG_CONFIG_HOME", value = configurationHome)
 
@@ -325,7 +331,13 @@ class ConfigurationTest {
     fun `should ignore XDG_CONFIG_HOME when it is a relative path`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.configure(configuration = """{"ask": ["createDraftRelease"]}""")
+            sandbox.configure(
+                configuration =
+                    """
+                    [release]
+                    createDraft = "ask"
+                    """.trimIndent(),
+            )
             sandbox.environment(name = "XDG_CONFIG_HOME", value = "relative")
 
             // Act
@@ -340,10 +352,16 @@ class ConfigurationTest {
     }
 
     @Test
-    fun `should deny every write and say why when the configuration is not valid JSON`() {
+    fun `should deny every write and say why when the configuration is not valid TOML`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.configure(configuration = """{"ask": ["createDraftRelease"]""")
+            sandbox.configure(
+                configuration =
+                    """
+                    [release]
+                    createDraft = ask
+                    """.trimIndent(),
+            )
 
             // Act
             val outcome =
@@ -355,18 +373,27 @@ class ConfigurationTest {
             assertEquals(expected = "deny", actual = outcome.decision)
             assertContains(
                 charSequence = outcome.reason,
-                other =
-                    "The configuration of this hook could not be used, because it is not valid JSON, so every write " +
-                        "is denied until the user fixes it. Tell the user.",
+                other = "The configuration of this hook could not be used, because it is not valid TOML (",
+            )
+            assertContains(
+                charSequence = outcome.reason,
+                other = "so every write is denied until the user fixes it. Tell the user.",
             )
         }
     }
 
     @Test
-    fun `should deny every write when the configuration is not a JSON object`() {
+    fun `should deny every write when a setting is set twice in one group`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.configure(configuration = """["createDraftRelease"]""")
+            sandbox.configure(
+                configuration =
+                    """
+                    [release]
+                    createDraft = "allow"
+                    createDraft = "deny"
+                    """.trimIndent(),
+            )
 
             // Act
             val outcome =
@@ -376,15 +403,24 @@ class ConfigurationTest {
 
             // Assert
             assertEquals(expected = "deny", actual = outcome.decision)
-            assertContains(charSequence = outcome.reason, other = "because it is not a JSON object")
+            assertContains(charSequence = outcome.reason, other = "because release.createDraft is set more than once")
         }
     }
 
     @Test
-    fun `should deny every write when the configuration has an unknown key`() {
+    fun `should deny every write when a group heading is repeated and sets a setting again`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.configure(configuration = """{"ask": ["createDraftRelease"], "allowed": []}""")
+            sandbox.configure(
+                configuration =
+                    """
+                    [release]
+                    createDraft = "allow"
+
+                    [release]
+                    createDraft = "ask"
+                    """.trimIndent(),
+            )
 
             // Act
             val outcome =
@@ -394,15 +430,97 @@ class ConfigurationTest {
 
             // Assert
             assertEquals(expected = "deny", actual = outcome.decision)
-            assertContains(charSequence = outcome.reason, other = "because it has an unknown key, allowed")
+            assertContains(charSequence = outcome.reason, other = "because release.createDraft is set more than once")
         }
     }
 
     @Test
-    fun `should deny every write when the configuration names a write this hook does not know`() {
+    fun `should deny every write when a setting is set both with a dotted key and under a group heading`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.configure(configuration = """{"ask": ["createDraftRelease", "mergePullRequest"]}""")
+            sandbox.configure(
+                configuration =
+                    """
+                    release.createDraft = "allow"
+
+                    [release]
+                    createDraft = "ask"
+                    """.trimIndent(),
+            )
+
+            // Act
+            val outcome =
+                sandbox.respondTo(
+                    payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"),
+                )
+
+            // Assert
+            assertEquals(expected = "deny", actual = outcome.decision)
+            assertContains(charSequence = outcome.reason, other = "because release.createDraft is set more than once")
+        }
+    }
+
+    @Test
+    fun `should deny every write when a setting is not under a group`() {
+        // Arrange
+        Sandbox().use { sandbox ->
+            sandbox.configure(
+                configuration =
+                    """
+                    createDraft = "allow"
+                    """.trimIndent(),
+            )
+
+            // Act
+            val outcome =
+                sandbox.respondTo(
+                    payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"),
+                )
+
+            // Assert
+            assertEquals(expected = "deny", actual = outcome.decision)
+            assertContains(charSequence = outcome.reason, other = "because createDraft is not under a group")
+        }
+    }
+
+    @Test
+    fun `should deny every write when the configuration names a setting this hook does not know`() {
+        // Arrange
+        Sandbox().use { sandbox ->
+            sandbox.configure(
+                configuration =
+                    """
+                    [release]
+                    createDraft = "allow"
+
+                    [pr]
+                    merge = "allow"
+                    """.trimIndent(),
+            )
+
+            // Act
+            val outcome =
+                sandbox.respondTo(
+                    payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"),
+                )
+
+            // Assert
+            assertEquals(expected = "deny", actual = outcome.decision)
+            assertContains(charSequence = outcome.reason, other = "because it names an unknown setting, pr.merge")
+        }
+    }
+
+    @Test
+    fun `should deny every write when a setting is set to something other than allow or ask or deny`() {
+        // Arrange
+        Sandbox().use { sandbox ->
+            sandbox.configure(
+                configuration =
+                    """
+                    [release]
+                    createDraft = "allowed"
+                    """.trimIndent(),
+            )
 
             // Act
             val outcome =
@@ -414,16 +532,21 @@ class ConfigurationTest {
             assertEquals(expected = "deny", actual = outcome.decision)
             assertContains(
                 charSequence = outcome.reason,
-                other = "because ask names an unknown write, mergePullRequest",
+                other = """because release.createDraft is not one of "allow", "ask", "deny"""",
             )
         }
     }
 
     @Test
-    fun `should deny every write when a list in the configuration holds something other than strings`() {
+    fun `should read a setting written with a dotted key as the same setting under its group`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.configure(configuration = """{"ask": "createDraftRelease"}""")
+            sandbox.configure(
+                configuration =
+                    """
+                    release.createDraft = "ask"
+                    """.trimIndent(),
+            )
 
             // Act
             val outcome =
@@ -432,8 +555,7 @@ class ConfigurationTest {
                 )
 
             // Assert
-            assertEquals(expected = "deny", actual = outcome.decision)
-            assertContains(charSequence = outcome.reason, other = "because ask is not a list of strings")
+            assertEquals(expected = "ask", actual = outcome.decision)
         }
     }
 
@@ -441,7 +563,7 @@ class ConfigurationTest {
     fun `should let a read through when the configuration is not valid`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.configure(configuration = "not JSON")
+            sandbox.configure(configuration = "not TOML")
 
             // Act
             val outcome = sandbox.respondTo(payload = bashPayload(command = "gh pr list"))
@@ -475,7 +597,14 @@ class ConfigurationTest {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(
-                configuration = """{"allow": ["pushToNonDefaultBranch"], "deny": ["createDraftRelease"]}""",
+                configuration =
+                    """
+                    [git]
+                    pushToNonDefaultBranch = "allow"
+
+                    [release]
+                    createDraft = "deny"
+                    """.trimIndent(),
             )
 
             // Act
