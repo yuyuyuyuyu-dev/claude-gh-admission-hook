@@ -366,7 +366,7 @@ class ConfigurationOptionsTest {
             sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_CAN_WRITE_TO_A_REPOSITORY_OF_ANOTHER_USER)
             val input =
                 """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
-                    """{"command":"gh pr create -R github.com/owner/repo --draft --title x --body y"}}"""
+                    """{"command":"gh pr create -R github.com/another-user/repo --draft --title x --body y"}}"""
 
             // Act
             val decisions =
@@ -396,7 +396,7 @@ class ConfigurationOptionsTest {
             sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_CAN_ONLY_READ_A_REPOSITORY_OF_ANOTHER_USER)
             val input =
                 """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
-                    """{"command":"gh pr create -R github.com/owner/repo --draft --title x --body y"}}"""
+                    """{"command":"gh pr create -R github.com/another-user/repo --draft --title x --body y"}}"""
 
             // Act
             val decisions =
@@ -457,18 +457,21 @@ private val DECISION_FOR_EACH_ACCESS_TO_A_WRITABLE_REPOSITORY =
 private val DECISION_FOR_EACH_ACCESS_TO_A_READ_ONLY_REPOSITORY =
     mapOf("own" to "deny", "writable" to "deny", "any" to null)
 
-private const val PERMISSION_QUERY = "api --hostname github.com graphql * --jq .data.repository.viewerPermission"
+private const val QUERY_ABOUT_THE_REPOSITORY_OF_ANOTHER_USER =
+    "api --hostname github.com graphql * owner=another-user -f name=repo --jq"
+private const val PERMISSION_QUERY = "$QUERY_ABOUT_THE_REPOSITORY_OF_ANOTHER_USER .data.repository.viewerPermission"
+private const val OWNER_QUERY = "$QUERY_ABOUT_THE_REPOSITORY_OF_ANOTHER_USER .data.viewer.login *"
 
 private val GITHUB_WHERE_THE_USER_CAN_WRITE_TO_A_REPOSITORY_OF_ANOTHER_USER =
     listOf(
         GitHubAnswer(arguments = PERMISSION_QUERY, output = "WRITE\n"),
-        GitHubAnswer(arguments = "*", output = "user owner\n"),
+        GitHubAnswer(arguments = OWNER_QUERY, output = "owner another-user\n"),
     )
 
 private val GITHUB_WHERE_THE_USER_CAN_ONLY_READ_A_REPOSITORY_OF_ANOTHER_USER =
     listOf(
         GitHubAnswer(arguments = PERMISSION_QUERY, output = "READ\n"),
-        GitHubAnswer(arguments = "*", output = "user owner\n"),
+        GitHubAnswer(arguments = OWNER_QUERY, output = "owner another-user\n"),
     )
 
 private val GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY =
