@@ -105,7 +105,7 @@ class UnconditionedWriteTest {
     }
 
     @Test
-    fun `should deny publishing a release that may create its tag when tag pushes are not enabled`() {
+    fun `should let a release be published when releases are allowed and tag pushes are denied`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(
@@ -113,6 +113,9 @@ class UnconditionedWriteTest {
                     """
                     [github.repository.release]
                     create = "allow"
+
+                    [github.repository.tag]
+                    push = "deny"
                     """.trimIndent(),
             )
             sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
@@ -121,40 +124,6 @@ class UnconditionedWriteTest {
             val outcome =
                 sandbox.respondTo(
                     payload = bashPayload(command = "gh release create v1.0.0 -R github.com/owner/repo --title x"),
-                )
-
-            // Assert
-            assertEquals(expected = "deny", actual = outcome.decision)
-            assertContains(
-                charSequence = outcome.reason,
-                other =
-                    "`gh release create` would also create the tag on the remote if it is not there yet, because " +
-                        "--verify-tag is not in effect. This command would push a tag, a write the user has not " +
-                        "enabled.",
-            )
-        }
-    }
-
-    @Test
-    fun `should let a release be published from a tag that must already exist when releases are allowed`() {
-        // Arrange
-        Sandbox().use { sandbox ->
-            sandbox.configure(
-                configuration =
-                    """
-                    [github.repository.release]
-                    create = "allow"
-                    """.trimIndent(),
-            )
-            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
-
-            // Act
-            val outcome =
-                sandbox.respondTo(
-                    payload =
-                        bashPayload(
-                            command = "gh release create v1.0.0 -R github.com/owner/repo --verify-tag --title x",
-                        ),
                 )
 
             // Assert

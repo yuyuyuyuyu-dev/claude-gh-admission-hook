@@ -2,7 +2,6 @@ package dev.yuyuyuyuyu.claudeghadmissionhook
 
 private val REPO_FLAGS = listOf("-R", "--repo")
 private val DRAFT_FLAGS = listOf("-d", "--draft")
-private val VERIFY_TAG_FLAGS = listOf("--verify-tag")
 private val TRUE_VALUES = listOf("1", "t", "T", "true", "TRUE", "True")
 
 private val REPOSITORY = Regex("""^([A-Za-z0-9.-]+)/([A-Za-z0-9._-]+)/([A-Za-z0-9._-]+)\z""")
@@ -175,8 +174,6 @@ class Value(
 class Arguments {
     var draft: Boolean? = null
         private set
-    var verifiesTag = false
-        private set
     private var repository: Value? = null
     val words = mutableListOf<String>()
 
@@ -197,8 +194,6 @@ class Arguments {
     ) {
         if (name in DRAFT_FLAGS) {
             draft = value == null || value.text in TRUE_VALUES
-        } else if (name in VERIFY_TAG_FLAGS) {
-            verifiesTag = value == null || value.text in TRUE_VALUES
         } else if (name in REPO_FLAGS) {
             repository = value
         }
@@ -459,27 +454,16 @@ private fun inFull(url: String): String? {
 private fun createdRelease(arguments: Arguments): Verdict {
     val draft = arguments.draft == true
     val write = if (draft) Write.CREATE_DRAFT_RELEASE else Write.CREATE_RELEASE
-    val tagged =
-        if (draft || arguments.verifiesTag) {
-            null
-        } else {
-            "`gh release create` would also create the tag on the remote if it is not there yet, because " +
-                "--verify-tag is not in effect."
-        }
     val created = if (draft) "save a draft release" else "publish a release"
-    val exempted =
-        listOfNotNull(
-            Verdict.Exempted(write, "`gh release create` would $created."),
-            tagged?.let { Verdict.Exempted(Write.PUSH_TAG, it) },
-        )
-    val accessible =
+    return Verdict.Writes(
+        write,
         Verdict.AskIfAccessible(
             repository = arguments.namedRepository(),
             command = "gh release create",
             hint = arguments.repositoryInFull(),
-            then = exempted,
-        )
-    return Verdict.Writes(write, tagged?.let { Verdict.Writes(Write.PUSH_TAG, accessible, because = it) } ?: accessible)
+            then = listOf(Verdict.Exempted(write, "`gh release create` would $created.")),
+        ),
+    )
 }
 
 private fun editedRelease(arguments: Arguments): Verdict {
