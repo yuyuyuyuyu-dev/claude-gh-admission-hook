@@ -3,7 +3,10 @@ package dev.yuyuyuyuyu.claudeghadmissionhook.nonspec
 import dev.yuyuyuyuyu.claudeghadmissionhook.spec.GitHubAnswer
 
 private const val OWNER_QUERY = "api --hostname github.com graphql * owner=owner -f name=repo --jq *"
+private const val OWNER_QUERY_FOR_ANOTHER_USER =
+    "api --hostname github.com graphql * owner=another-user -f name=repo --jq *"
 private const val PULL_REQUEST_FIVE = "pr view *github.com/owner/repo* -- 5"
+private const val PULL_REQUEST_FIVE_OF_ANOTHER_USER = "pr view *github.com/another-user/repo* -- 5"
 private const val UNTAGGED = "untagged-0123456789abcdef0123"
 
 private val NO_SUCH_PULL_REQUEST =
@@ -18,7 +21,7 @@ val GITHUB_THAT_DOES_NOT_ANSWER =
 
 val GITHUB_WHERE_ANOTHER_USER_OWNS_THE_REPOSITORY =
     listOf(
-        GitHubAnswer(arguments = OWNER_QUERY, output = "user owner\n"),
+        GitHubAnswer(arguments = OWNER_QUERY_FOR_ANOTHER_USER, output = "owner another-user\n"),
         GitHubAnswer(arguments = "*", error = "GraphQL: Could not resolve to a Repository.\n", exitCode = 1),
     )
 
@@ -77,8 +80,8 @@ val GITHUB_WITH_A_DRAFT_PULL_REQUEST =
 
 val GITHUB_WITH_A_DRAFT_PULL_REQUEST_IN_ANOTHER_USERS_REPOSITORY =
     listOf(
-        GitHubAnswer(arguments = PULL_REQUEST_FIVE, output = "OPEN true\n"),
-        GitHubAnswer(arguments = OWNER_QUERY, output = "user owner\n"),
+        GitHubAnswer(arguments = PULL_REQUEST_FIVE_OF_ANOTHER_USER, output = "OPEN true\n"),
+        GitHubAnswer(arguments = OWNER_QUERY_FOR_ANOTHER_USER, output = "owner another-user\n"),
         NO_SUCH_PULL_REQUEST,
     )
 

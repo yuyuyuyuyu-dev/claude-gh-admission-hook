@@ -241,7 +241,7 @@ class ConfigurationTest {
             // Act
             val outcome =
                 sandbox.respondTo(
-                    payload = bashPayload(command = "gh pr create -R github.com/owner/repo --draft --title x"),
+                    payload = bashPayload(command = "gh pr create -R github.com/another-user/repo --draft --title x"),
                 )
 
             // Assert

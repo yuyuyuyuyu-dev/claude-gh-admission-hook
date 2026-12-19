@@ -26,7 +26,8 @@ private const val PUSHES_OF_NON_DEFAULT_BRANCHES = """
 [github.repository.branch]
 push-non-default = "allow"
 """
-private const val PERMISSION_QUERY = "api --hostname github.com graphql * --jq .data.repository.viewerPermission"
+private const val PERMISSION_QUERY =
+    "api --hostname github.com graphql * owner=another-user -f name=repo --jq .data.repository.viewerPermission"
 
 class RepositoryAccessTest {
     @Test
@@ -39,7 +40,7 @@ class RepositoryAccessTest {
             // Act
             val outcome =
                 sandbox.respondTo(
-                    payload = bashPayload(command = "gh pr create -R github.com/owner/repo --draft --title x"),
+                    payload = bashPayload(command = "gh pr create -R github.com/another-user/repo --draft --title x"),
                 )
 
             // Assert
@@ -57,7 +58,7 @@ class RepositoryAccessTest {
             // Act
             val outcome =
                 sandbox.respondTo(
-                    payload = bashPayload(command = "gh pr create -R github.com/owner/repo --draft --title x"),
+                    payload = bashPayload(command = "gh pr create -R github.com/another-user/repo --draft --title x"),
                 )
 
             // Assert
@@ -89,7 +90,7 @@ class RepositoryAccessTest {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(configuration = PUSHES_OF_NON_DEFAULT_BRANCHES)
-            sandbox.git("config", "remote.origin.pushurl", "git@github.com:owner/repo.git")
+            sandbox.git("config", "remote.origin.pushurl", "git@github.com:another-user/repo.git")
             sandbox.gitHub(answers = GITHUB_WHERE_ANOTHER_USER_OWNS_THE_REPOSITORY)
 
             // Act

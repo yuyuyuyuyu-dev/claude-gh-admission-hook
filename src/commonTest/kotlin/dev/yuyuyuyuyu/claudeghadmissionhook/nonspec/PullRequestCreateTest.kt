@@ -117,8 +117,8 @@ class PullRequestCreateTest {
             val outcome =
                 sandbox.respondTo(
                     payload =
-                        """{"tool_name":"Bash","tool_input":{"command":"gh pr create -R github.com/owner/repo """ +
-                            """--draft --title x"}}""",
+                        """{"tool_name":"Bash","tool_input":{"command":"gh pr create """ +
+                            """-R github.com/another-user/repo --draft --title x"}}""",
                 )
 
             // Assert
@@ -126,8 +126,8 @@ class PullRequestCreateTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "github.com/owner/repo is owned by owner, not by user, whom gh is signed in as on github.com. " +
-                        "`gh pr create` is only let through in a repository the user owns.",
+                    "github.com/another-user/repo is owned by another-user, not by owner, whom gh is signed in as on " +
+                        "github.com. `gh pr create` is only let through in a repository the user owns.",
             )
         }
     }
