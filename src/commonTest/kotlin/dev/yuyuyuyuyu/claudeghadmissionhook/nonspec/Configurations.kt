@@ -1,15 +1,15 @@
 package dev.yuyuyuyuyu.claudeghadmissionhook.nonspec
 
 const val EVERY_WRITE_AS_IN_DOTFILES = """
-[git]
-pushToNonDefaultBranch = "allow"
-forcePushToNonDefaultBranch = "ask"
+[github.repository.branch]
+push-non-default = "allow"
+force-push-non-default = "ask"
 
-[pr]
-createDraft = "ask"
-editDraft = "ask"
+[github.repository.pull-request]
+create-draft = "ask"
+edit-draft = "ask"
 
-[release]
-createDraft = "ask"
-editDraft = "ask"
+[github.repository.release]
+create-draft = "ask"
+edit-draft = "ask"
 """

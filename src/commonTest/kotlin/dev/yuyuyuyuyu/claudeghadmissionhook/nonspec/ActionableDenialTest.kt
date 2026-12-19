@@ -104,8 +104,8 @@ class ActionableDenialTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "Only a draft pull request may be created: pass --draft, and leave marking it as ready to the " +
-                        "user.",
+                    "Creating a draft pull request is enabled instead: pass --draft, and leave marking it as ready " +
+                        "to the user.",
             )
         }
     }
@@ -124,7 +124,8 @@ class ActionableDenialTest {
             // Assert
             assertContains(
                 charSequence = outcome.reason,
-                other = "Only a draft release may be created: pass --draft, and leave publishing it to the user.",
+                other =
+                    "Creating a draft release is enabled instead: pass --draft, and leave publishing it to the user.",
             )
         }
     }
@@ -276,7 +277,8 @@ class ActionableDenialTest {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(configuration = EVERY_WRITE_AS_IN_DOTFILES)
-            val payload = bashPayload(command = "gh release create v1.0.0 --draft --title x")
+            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
+            val payload = bashPayload(command = "gh release create v1.0.0 -R github.com/owner/repo --draft --title x")
 
             // Act
             val outcome = sandbox.respondTo(payload = payload)

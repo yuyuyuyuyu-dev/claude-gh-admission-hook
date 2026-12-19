@@ -2,22 +2,10 @@ package dev.yuyuyuyuyu.claudeghadmissionhook
 
 private const val STATE_AND_DRAFT = """"\(.state) \(.isDraft)""""
 
-class NewPullRequest(
-    val repository: Repository,
-)
-
 class PullRequest(
     val repository: Repository,
     val number: String,
 )
-
-fun judge(newPullRequest: NewPullRequest): Verdict {
-    val repository = newPullRequest.repository
-    return judgeOwnership(repository, "gh pr create") ?: Verdict.Exempted(
-        Write.CREATE_DRAFT_PULL_REQUEST,
-        "`gh pr create` would open a draft pull request in $repository, a repository the user owns.",
-    )
-}
 
 fun judge(pullRequest: PullRequest): Verdict {
     val repository = pullRequest.repository
@@ -27,22 +15,19 @@ fun judge(pullRequest: PullRequest): Verdict {
             stateOf(pullRequest)
         } catch (unanswered: Unanswered) {
             return Verdict.Deny(
-                "`gh pr edit` is only allowed for a draft pull request, and whether $number in $repository is " +
-                    "one could not be found out: `gh pr view` ${unanswered.failure}. Check the number and the " +
-                    "repository, and that gh is signed in to ${repository.host}.",
+                "`gh pr edit` is let through only after this hook has looked up whether the pull request is a " +
+                    "draft, and whether $number in $repository is one could not be found out: `gh pr view` " +
+                    "${unanswered.failure}. Check the number and the repository, and that gh is signed in to " +
+                    "${repository.host}.",
             )
         }
-    return if (state == null) {
-        judgeOwnership(repository, "gh pr edit") ?: Verdict.Exempted(
-            Write.EDIT_DRAFT_PULL_REQUEST,
-            "Pull request $number in $repository is an open draft, in a repository the user owns.",
-        )
-    } else {
-        Verdict.Deny(
-            "Pull request $number in $repository is $state, and only a draft pull request that is still open " +
-                "may be edited. Changing this one is for the user to do.",
-        )
-    }
+    val exempted =
+        if (state == null) {
+            Verdict.Exempted(Write.EDIT_DRAFT_PULL_REQUEST, "Pull request $number in $repository is an open draft.")
+        } else {
+            Verdict.Exempted(Write.EDIT_PULL_REQUEST, "Pull request $number in $repository is $state.")
+        }
+    return Verdict.AskIfAccessible(repository = repository, command = "gh pr edit", hint = "", then = listOf(exempted))
 }
 
 private fun stateOf(pullRequest: PullRequest): String? {

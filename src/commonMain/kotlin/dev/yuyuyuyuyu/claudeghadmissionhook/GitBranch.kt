@@ -7,8 +7,8 @@ private val UPSTREAM_DEFAULTS = listOf("upstream", "tracking")
 private const val SYMREF = "ref: "
 private const val DEFAULT_REMOTE = "origin"
 private const val INSTEAD =
-    "Only a non-default branch may be pushed: create one with `git switch -c NON-DEFAULT-BRANCH`, and push it with " +
-        "$PUSH_COMMAND."
+    "Push one branch by its full name instead, as in $PUSH_COMMAND, creating it first with " +
+        "`git switch -c NON-DEFAULT-BRANCH` if need be."
 
 private class Unreached(
     val reason: String,
@@ -50,11 +50,13 @@ fun checkPushedBranches(rest: List<Token>) =
         )
     }
 
-fun checkDestination(
+fun checkDestinations(
     push: Push,
     pairs: List<Pair<String, String>>,
     directory: String?,
-): Verdict? =
+    forced: Boolean,
+    nonDefaultVerdict: Verdict?,
+): List<Verdict> =
     try {
         val settings = Settings(pairs)
         val current = currentBranch(push, directory)
@@ -67,19 +69,27 @@ fun checkDestination(
                 push.refspecs.filter(::reachesABranch).flatMap { destinations(it, current, pushed) }
             }
         if (reached.isEmpty()) {
-            null
+            listOfNotNull(nonDefaultVerdict)
         } else {
             val default = defaultBranch(push, remote, directory)
-            reached.find { it == default }?.let { branch ->
-                Verdict.Deny("`git push` would push to $branch, which is the default branch of $remote. $INSTEAD")
-            }
+            val defaultVerdict =
+                reached.find { it == default }?.let { branch ->
+                    Verdict.Exempted(
+                        if (forced) Write.FORCE_PUSH_BRANCH else Write.PUSH_BRANCH,
+                        "`git push` would push to $branch, which is the default branch of $remote" +
+                            if (forced) ", and it would be forced." else ".",
+                    )
+                }
+            listOfNotNull(defaultVerdict, nonDefaultVerdict.takeIf { reached.any { it != default } })
         }
     } catch (unreached: Unreached) {
-        Verdict.Deny(unreached.reason)
+        listOf(Verdict.Deny(unreached.reason))
     } catch (unanswered: Unanswered) {
-        Verdict.Deny(
-            "`git push` is let through only after this hook has made sure that it does not push to the default " +
-                "branch, and that could not be done: `git` ${unanswered.failure}.",
+        listOf(
+            Verdict.Deny(
+                "`git push` is let through only after this hook has found out whether it pushes to the default " +
+                    "branch, and that could not be done: `git` ${unanswered.failure}.",
+            ),
         )
     }
 

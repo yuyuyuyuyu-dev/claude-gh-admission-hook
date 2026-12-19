@@ -23,14 +23,14 @@ class DefaultConfigurationTest {
     }
 
     @Test
-    fun `should ask before the configuration of this hook is edited when writeConfiguration under hook is not set`() {
+    fun `should ask before the configuration of this hook is edited when write-configuration under hook is not set`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(
                 configuration =
                     """
-                    [git]
-                    pushToNonDefaultBranch = "allow"
+                    [github.repository.branch]
+                    push-non-default = "allow"
                     """.trimIndent(),
             )
             val input =

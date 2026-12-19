@@ -76,7 +76,7 @@ private fun writesOf(
     push: Push,
     verdict: Verdict,
 ): Verdict {
-    val branchWrite = if (push.forced) Write.FORCE_PUSH_TO_NON_DEFAULT_BRANCH else Write.PUSH_TO_NON_DEFAULT_BRANCH
+    val branchWrite = if (push.forced) Write.FORCE_PUSH_NON_DEFAULT_BRANCH else Write.PUSH_NON_DEFAULT_BRANCH
     val branchVerdict =
         if (push.sendsBranches || push.whyTagsAreSent == null) Verdict.Writes(branchWrite, verdict) else verdict
     return push.whyTagsAreSent?.let { Verdict.Writes(Write.PUSH_TAG, branchVerdict, because = it) } ?: branchVerdict
@@ -123,7 +123,8 @@ fun reachesABranch(given: String): Boolean {
 fun judge(
     push: Push,
     directory: String?,
-    enabled: (Write) -> Boolean,
+    mayLetThrough: (Write) -> Boolean,
+    access: Access,
 ): List<Verdict> {
     val found =
         try {
@@ -140,37 +141,35 @@ fun judge(
     val configured = pairs.mapNotNull { judgeSetting(it, push) }
     val settings = pairs.map { it.substringBefore('\n') to it.substringAfter('\n', "") }
     val disabled =
-        configured.filterIsInstance<Verdict.Exempted>().find { !enabled(it.write) }?.let { exempted ->
+        configured.filterIsInstance<Verdict.Exempted>().find { !mayLetThrough(it.write) }?.let { exempted ->
             Verdict.Deny(notEnabled(write = exempted.write, because = exempted.reason))
         }
+    val configuredForce = configured.find { it is Verdict.Exempted && it.write == FORCED_WRITE }
+    val destinations =
+        (configured.find { it is Verdict.Deny } ?: disabled)?.let(::listOf)
+            ?: checkDestinations(
+                push = push,
+                pairs = settings,
+                directory = directory,
+                forced = push.forced || configuredForce != null,
+                nonDefaultVerdict = configuredForce ?: nonDefaultVerdict(push),
+            )
     val denial =
-        configured.find { it is Verdict.Deny }
-            ?: disabled
-            ?: checkDestination(push, settings, directory)
+        destinations.find { it is Verdict.Deny }
             ?: checkSentCommits(push, settings, directory)
-    return denial?.let(::listOf) ?: (configured + listOfNotNull(branchVerdict(push, configured), tagVerdict(push)))
+            ?: checkAccess(push = push, pairs = settings, directory = directory, access = access)
+    return denial?.let(::listOf)
+        ?: (configured - setOfNotNull(configuredForce) + destinations + listOfNotNull(tagVerdict(push)))
 }
 
-private fun branchVerdict(
-    push: Push,
-    configured: List<Verdict>,
-) = when {
-    !push.sendsBranches -> {
-        null
-    }
+private val FORCED_WRITE = Write.FORCE_PUSH_NON_DEFAULT_BRANCH
 
-    configured.any { it is Verdict.Exempted && it.write == Write.FORCE_PUSH_TO_NON_DEFAULT_BRANCH } -> {
-        null
+private fun nonDefaultVerdict(push: Push) =
+    when {
+        !push.sendsBranches -> null
+        push.forced -> forcedPush("`git push` would be forced")
+        else -> Verdict.Exempted(Write.PUSH_NON_DEFAULT_BRANCH, "`git push` would push a non-default branch.")
     }
-
-    push.forced -> {
-        forcedPush("`git push` would be forced")
-    }
-
-    else -> {
-        Verdict.Exempted(Write.PUSH_TO_NON_DEFAULT_BRANCH, "`git push` would push a non-default branch.")
-    }
-}
 
 private fun judgeSetting(
     setting: String,

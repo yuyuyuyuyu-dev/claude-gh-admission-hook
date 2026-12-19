@@ -10,7 +10,7 @@ fun forces(rest: List<Token>) =
 
 fun forcedPush(cause: String) =
     Verdict.Exempted(
-        Write.FORCE_PUSH_TO_NON_DEFAULT_BRANCH,
+        Write.FORCE_PUSH_NON_DEFAULT_BRANCH,
         "$cause, so it can replace commits that are already on the remote branch, as a push after " +
             "`git commit --amend` does.",
     )

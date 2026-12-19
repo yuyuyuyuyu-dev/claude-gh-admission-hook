@@ -117,8 +117,8 @@ class PullRequestEditTest {
             val outcome =
                 sandbox.respondTo(
                     payload =
-                        """{"tool_name":"Bash","tool_input":{"command":"gh pr edit 5 -R github.com/owner/repo """ +
-                            """--body z"}}""",
+                        """{"tool_name":"Bash","tool_input":{"command":"gh pr edit 5 """ +
+                            """-R github.com/another-user/repo --body z"}}""",
                 )
 
             // Assert
@@ -126,8 +126,8 @@ class PullRequestEditTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "github.com/owner/repo is owned by owner, not by user, whom gh is signed in as on github.com. " +
-                        "`gh pr edit` is only allowed in a repository the user owns.",
+                    "github.com/another-user/repo is owned by another-user, not by owner, whom gh is signed in as on " +
+                        "github.com. `gh pr edit` is only let through in a repository the user owns.",
             )
         }
     }

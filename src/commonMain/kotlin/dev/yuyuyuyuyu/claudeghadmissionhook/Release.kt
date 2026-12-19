@@ -10,24 +10,29 @@ class Release(
 fun judge(release: Release): Verdict {
     val repository = release.repository
     val tag = release.tag
-    val published =
+    val judged =
         try {
             if (isDraft(release)) {
-                null
+                judgeTwin(release)
             } else {
-                Verdict.Deny(
-                    "Release $tag in $repository is published, and only a draft release may be edited. " +
-                        "Changing a published release is for the user to do." + draftsSharing(release),
+                Verdict.Exempted(
+                    Write.EDIT_RELEASE,
+                    "Release $tag in $repository is published." + draftsSharing(release),
                 )
             }
         } catch (unanswered: Unanswered) {
             Verdict.Deny(
-                "`gh release edit` is only allowed for a draft release, and whether $tag in $repository is one " +
-                    "could not be found out: `gh release view` ${unanswered.failure}. Check the tag and the " +
-                    "repository, and that gh is signed in to ${repository.host}.",
+                "`gh release edit` is let through only after this hook has looked up whether the release is a " +
+                    "draft, and whether $tag in $repository is one could not be found out: `gh release view` " +
+                    "${unanswered.failure}. Check the tag and the repository, and that gh is signed in to " +
+                    "${repository.host}.",
             )
         }
-    return published ?: judgeTwin(release)
+    return if (judged is Verdict.Exempted) {
+        Verdict.AskIfAccessible(repository = repository, command = "gh release edit", hint = "", then = listOf(judged))
+    } else {
+        judged
+    }
 }
 
 private fun judgeTwin(release: Release): Verdict {
@@ -35,12 +40,10 @@ private fun judgeTwin(release: Release): Verdict {
     val tag = release.tag
     return try {
         if (hasPublishedTwin(release)) {
-            Verdict.Deny(
+            Verdict.Exempted(
+                Write.EDIT_RELEASE,
                 "$repository holds a draft release with the tag $tag and a published release with the same " +
-                    "tag, and `gh release edit $tag` could pick either of them." +
-                    draftsSharing(release).ifEmpty {
-                        " As long as both exist, editing the draft is for the user to do."
-                    },
+                    "tag, and `gh release edit $tag` could pick either of them." + draftsSharing(release),
             )
         } else {
             Verdict.Exempted(

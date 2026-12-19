@@ -63,7 +63,7 @@ class Decision(
             }
 
             is Verdict.Writes -> {
-                enable(verdict.write, because = verdict.because)
+                if (!configuration.mayLetThrough(verdict.write)) enable(verdict.write, because = verdict.because)
                 verdict.verdict?.let { file(it) }.orEmpty()
             }
 
@@ -91,14 +91,19 @@ class Decision(
         because: String?,
     ): Rule {
         val rule = configuration.ruleFor(write)
-        if (rule == Rule.DENY) throw Denied(notEnabled(write = write, because = because))
+        if (rule == Rule.DENY) throw Denied(notEnabled(write = write, because = because, configuration = configuration))
         return rule
     }
 
     private fun judgePushes() {
         val verdicts =
             blockedPushes()?.let { listOf(Verdict.Deny(it)) } ?: pushes.flatMap { push ->
-                judge(push = push, directory = directory, enabled = { configuration.ruleFor(it) != Rule.DENY })
+                judge(
+                    push = push,
+                    directory = directory,
+                    mayLetThrough = configuration::mayLetThrough,
+                    access = configuration.access,
+                )
             }
         verdicts.filterIsInstance<Verdict.Deny>().firstOrNull()?.let { throw Denied(it.reason) }
         approvals += verdicts
@@ -113,8 +118,8 @@ class Decision(
 
     private fun ask(): Pair<String, String>? {
         val reasons = mutableListOf<String>()
-        for (approval in approvals) {
-            when (val settled = settle(approval)) {
+        for (settled in approvals.asSequence().flatMap(::settle)) {
+            when (settled) {
                 is Verdict.Deny -> {
                     throw Denied(settled.reason)
                 }
@@ -131,19 +136,63 @@ class Decision(
         return if (reasons.isEmpty()) null else "ask" to reasons.distinct().joinToString(" ") + APPROVAL
     }
 
-    private fun settle(approval: Verdict) =
+    private fun settle(approval: Verdict): List<Verdict> =
         when (approval) {
-            is Verdict.AskIfOwnRepository -> judge(approval.newPullRequest)
-            is Verdict.AskIfDraftPullRequest -> judge(approval.pullRequest)
-            is Verdict.AskIfDraftRelease -> judge(approval.release)
-            else -> approval
+            is Verdict.AskIfAccessible -> {
+                approval.then.filterIsInstance<Verdict.Exempted>().forEach { enable(it.write, because = it.reason) }
+                checkAccess(approval)?.let(::listOf) ?: approval.then.flatMap(::settle)
+            }
+
+            is Verdict.AskIfDraftPullRequest -> {
+                settle(judge(approval.pullRequest))
+            }
+
+            is Verdict.AskIfDraftRelease -> {
+                settle(judge(approval.release))
+            }
+
+            else -> {
+                listOf(approval)
+            }
         }
+
+    private fun checkAccess(approval: Verdict.AskIfAccessible): Verdict.Deny? {
+        val access = configuration.access
+        val repository = approval.repository
+        return when {
+            access == Access.ANY -> {
+                null
+            }
+
+            repository == null -> {
+                Verdict.Deny(
+                    "`${approval.command}` is only let through in ${access.reach}, and this hook has to look up the " +
+                        "very repository the command would write to, which it can only be sure of when the command " +
+                        "names it in full. Left to itself, gh may pick another repository, such as the one a fork " +
+                        "was made from. Name that repository in full: pass -R HOST/OWNER/REPO, for example " +
+                        "-R github.com/OWNER/REPO." + approval.hint,
+                )
+            }
+
+            else -> {
+                judgeAccess(repository = repository, command = approval.command, access = access)
+            }
+        }
+    }
 }
 
 fun notEnabled(
     write: Write,
     because: String?,
-) = listOfNotNull(because, "This command would ${write.action}, a write the user has not enabled.").joinToString(" ")
+    configuration: Configuration? = null,
+): String {
+    val instead =
+        configuration?.let { configured ->
+            Write.entries.find { it.follows == write && it.instead != null && configured.ruleFor(it) != Rule.DENY }
+        }
+    val denied = "This command would ${write.action}, a write the user has not enabled."
+    return listOfNotNull(because, denied, instead?.instead).joinToString(" ")
+}
 
 private fun denialNote(configuration: Configuration): String {
     val enabled = configuration.enabled.mapNotNull { it.exception }
@@ -158,7 +207,13 @@ private fun denialNote(configuration: Configuration): String {
             " The configuration of this hook could not be used, because $it, so every write is denied until " +
                 "the user fixes it. Tell the user."
         }
-    return READ_ONLY + exceptions + problem.orEmpty() + PERMANENT
+    val reach =
+        if (enabled.isEmpty() || configuration.access == Access.ANY) {
+            ""
+        } else {
+            " Each of them is let through only in ${configuration.access.reach}."
+        }
+    return READ_ONLY + exceptions + reach + problem.orEmpty() + PERMANENT
 }
 
 private fun stale(what: String) =

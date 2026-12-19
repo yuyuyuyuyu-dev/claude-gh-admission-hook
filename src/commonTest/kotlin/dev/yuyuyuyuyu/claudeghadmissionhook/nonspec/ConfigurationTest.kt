@@ -8,6 +8,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
+private const val DRAFT_RELEASE_CREATION = "gh release create v1.0.0 -R github.com/owner/repo --draft --title x"
+
 class ConfigurationTest {
     @Test
     fun `should let a read through when no configuration file exists`() {
@@ -50,8 +52,8 @@ class ConfigurationTest {
             sandbox.configure(
                 configuration =
                     """
-                    [git]
-                    pushToNonDefaultBranch = "allow"
+                    [github.repository.branch]
+                    push-non-default = "allow"
                     """.trimIndent(),
             )
 
@@ -78,8 +80,8 @@ class ConfigurationTest {
             sandbox.configure(
                 configuration =
                     """
-                    [git]
-                    pushToNonDefaultBranch = "allow"
+                    [github.repository.branch]
+                    push-non-default = "allow"
                     """.trimIndent(),
             )
             sandbox.git("config", "remote.origin.push", "+refs/heads/feature/x:refs/heads/feature/x")
@@ -116,7 +118,7 @@ class ConfigurationTest {
             assertEquals(expected = "deny", actual = outcome.decision)
             assertContains(
                 charSequence = outcome.reason,
-                other = "This command would create a pull request, a write the user has not enabled.",
+                other = "This command would create a draft pull request, a write the user has not enabled.",
             )
         }
     }
@@ -137,7 +139,7 @@ class ConfigurationTest {
             assertEquals(expected = "deny", actual = outcome.decision)
             assertContains(
                 charSequence = outcome.reason,
-                other = "This command would edit a pull request, a write the user has not enabled.",
+                other = "This command would edit a draft pull request, a write the user has not enabled.",
             )
         }
     }
@@ -146,7 +148,7 @@ class ConfigurationTest {
     fun `should deny creating a draft release when no configuration file exists`() {
         // Arrange
         Sandbox().use { sandbox ->
-            val payload = bashPayload(command = "gh release create v1.0.0 --draft --title x")
+            val payload = bashPayload(command = DRAFT_RELEASE_CREATION)
 
             // Act
             val outcome = sandbox.respondTo(payload = payload)
@@ -155,7 +157,7 @@ class ConfigurationTest {
             assertEquals(expected = "deny", actual = outcome.decision)
             assertContains(
                 charSequence = outcome.reason,
-                other = "This command would create a release, a write the user has not enabled.",
+                other = "This command would create a draft release, a write the user has not enabled.",
             )
         }
     }
@@ -176,7 +178,7 @@ class ConfigurationTest {
             assertEquals(expected = "deny", actual = outcome.decision)
             assertContains(
                 charSequence = outcome.reason,
-                other = "This command would edit a release, a write the user has not enabled.",
+                other = "This command would edit a draft release, a write the user has not enabled.",
             )
         }
     }
@@ -194,20 +196,20 @@ class ConfigurationTest {
             assertEquals(expected = "deny", actual = outcome.decision)
             assertContains(
                 charSequence = outcome.reason,
-                other = "This command would create a release, a write the user has not enabled.",
+                other = "This command would create a draft release, a write the user has not enabled.",
             )
         }
     }
 
     @Test
-    fun `should let a draft pull request be created without asking when createDraft under pr is allowed`() {
+    fun `should let a draft pull request be created without asking when create-draft under pull-request is allowed`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(
                 configuration =
                     """
-                    [pr]
-                    createDraft = "allow"
+                    [github.repository.pull-request]
+                    create-draft = "allow"
                     """.trimIndent(),
             )
             sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
@@ -224,14 +226,14 @@ class ConfigurationTest {
     }
 
     @Test
-    fun `should deny a pull request in a repository of another user when createDraft under pr is allowed`() {
+    fun `should deny a pull request in a repository of another user when create-draft under pull-request is allowed`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(
                 configuration =
                     """
-                    [pr]
-                    createDraft = "allow"
+                    [github.repository.pull-request]
+                    create-draft = "allow"
                     """.trimIndent(),
             )
             sandbox.gitHub(answers = GITHUB_WHERE_ANOTHER_USER_OWNS_THE_REPOSITORY)
@@ -239,7 +241,7 @@ class ConfigurationTest {
             // Act
             val outcome =
                 sandbox.respondTo(
-                    payload = bashPayload(command = "gh pr create -R github.com/owner/repo --draft --title x"),
+                    payload = bashPayload(command = "gh pr create -R github.com/another-user/repo --draft --title x"),
                 )
 
             // Assert
@@ -248,14 +250,14 @@ class ConfigurationTest {
     }
 
     @Test
-    fun `should ask before pushing a non-default branch when pushToNonDefaultBranch under git is set to ask`() {
+    fun `should ask before pushing a non-default branch when push-non-default under branch is set to ask`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(
                 configuration =
                     """
-                    [git]
-                    pushToNonDefaultBranch = "ask"
+                    [github.repository.branch]
+                    push-non-default = "ask"
                     """.trimIndent(),
             )
 
@@ -278,14 +280,14 @@ class ConfigurationTest {
     }
 
     @Test
-    fun `should let a forced push through without asking when forcePushToNonDefaultBranch under git is allowed`() {
+    fun `should let a forced push through without asking when force-push-non-default under branch is allowed`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             sandbox.configure(
                 configuration =
                     """
-                    [git]
-                    forcePushToNonDefaultBranch = "allow"
+                    [github.repository.branch]
+                    force-push-non-default = "allow"
                     """.trimIndent(),
             )
 
@@ -310,16 +312,17 @@ class ConfigurationTest {
                 path = "$configurationHome/claude-gh-admission-hook/config.toml",
                 text =
                     """
-                    [release]
-                    createDraft = "ask"
+                    [github.repository.release]
+                    create-draft = "ask"
                     """.trimIndent(),
             )
             sandbox.environment(name = "XDG_CONFIG_HOME", value = configurationHome)
+            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
 
             // Act
             val outcome =
                 sandbox.respondTo(
-                    payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"),
+                    payload = bashPayload(command = DRAFT_RELEASE_CREATION),
                 )
 
             // Assert
@@ -334,16 +337,17 @@ class ConfigurationTest {
             sandbox.configure(
                 configuration =
                     """
-                    [release]
-                    createDraft = "ask"
+                    [github.repository.release]
+                    create-draft = "ask"
                     """.trimIndent(),
             )
+            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
             sandbox.environment(name = "XDG_CONFIG_HOME", value = "relative")
 
             // Act
             val outcome =
                 sandbox.respondTo(
-                    payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"),
+                    payload = bashPayload(command = DRAFT_RELEASE_CREATION),
                 )
 
             // Assert
@@ -358,15 +362,15 @@ class ConfigurationTest {
             sandbox.configure(
                 configuration =
                     """
-                    [release]
-                    createDraft = ask
+                    [github.repository.release]
+                    create-draft = ask
                     """.trimIndent(),
             )
 
             // Act
             val outcome =
                 sandbox.respondTo(
-                    payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"),
+                    payload = bashPayload(command = DRAFT_RELEASE_CREATION),
                 )
 
             // Assert
@@ -389,21 +393,24 @@ class ConfigurationTest {
             sandbox.configure(
                 configuration =
                     """
-                    [release]
-                    createDraft = "allow"
-                    createDraft = "deny"
+                    [github.repository.release]
+                    create-draft = "allow"
+                    create-draft = "deny"
                     """.trimIndent(),
             )
 
             // Act
             val outcome =
                 sandbox.respondTo(
-                    payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"),
+                    payload = bashPayload(command = DRAFT_RELEASE_CREATION),
                 )
 
             // Assert
             assertEquals(expected = "deny", actual = outcome.decision)
-            assertContains(charSequence = outcome.reason, other = "because release.createDraft is set more than once")
+            assertContains(
+                charSequence = outcome.reason,
+                other = "because github.repository.release.create-draft is set more than once",
+            )
         }
     }
 
@@ -414,23 +421,26 @@ class ConfigurationTest {
             sandbox.configure(
                 configuration =
                     """
-                    [release]
-                    createDraft = "allow"
+                    [github.repository.release]
+                    create-draft = "allow"
 
-                    [release]
-                    createDraft = "ask"
+                    [github.repository.release]
+                    create-draft = "ask"
                     """.trimIndent(),
             )
 
             // Act
             val outcome =
                 sandbox.respondTo(
-                    payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"),
+                    payload = bashPayload(command = DRAFT_RELEASE_CREATION),
                 )
 
             // Assert
             assertEquals(expected = "deny", actual = outcome.decision)
-            assertContains(charSequence = outcome.reason, other = "because release.createDraft is set more than once")
+            assertContains(
+                charSequence = outcome.reason,
+                other = "because github.repository.release.create-draft is set more than once",
+            )
         }
     }
 
@@ -441,22 +451,25 @@ class ConfigurationTest {
             sandbox.configure(
                 configuration =
                     """
-                    release.createDraft = "allow"
+                    github.repository.release.create-draft = "allow"
 
-                    [release]
-                    createDraft = "ask"
+                    [github.repository.release]
+                    create-draft = "ask"
                     """.trimIndent(),
             )
 
             // Act
             val outcome =
                 sandbox.respondTo(
-                    payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"),
+                    payload = bashPayload(command = DRAFT_RELEASE_CREATION),
                 )
 
             // Assert
             assertEquals(expected = "deny", actual = outcome.decision)
-            assertContains(charSequence = outcome.reason, other = "because release.createDraft is set more than once")
+            assertContains(
+                charSequence = outcome.reason,
+                other = "because github.repository.release.create-draft is set more than once",
+            )
         }
     }
 
@@ -467,19 +480,19 @@ class ConfigurationTest {
             sandbox.configure(
                 configuration =
                     """
-                    createDraft = "allow"
+                    create-draft = "allow"
                     """.trimIndent(),
             )
 
             // Act
             val outcome =
                 sandbox.respondTo(
-                    payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"),
+                    payload = bashPayload(command = DRAFT_RELEASE_CREATION),
                 )
 
             // Assert
             assertEquals(expected = "deny", actual = outcome.decision)
-            assertContains(charSequence = outcome.reason, other = "because createDraft is not under a group")
+            assertContains(charSequence = outcome.reason, other = "because create-draft is not under a group")
         }
     }
 
@@ -490,10 +503,10 @@ class ConfigurationTest {
             sandbox.configure(
                 configuration =
                     """
-                    [release]
-                    createDraft = "allow"
+                    [github.repository.release]
+                    create-draft = "allow"
 
-                    [pr]
+                    [github.repository.pull-request]
                     merge = "allow"
                     """.trimIndent(),
             )
@@ -501,12 +514,15 @@ class ConfigurationTest {
             // Act
             val outcome =
                 sandbox.respondTo(
-                    payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"),
+                    payload = bashPayload(command = DRAFT_RELEASE_CREATION),
                 )
 
             // Assert
             assertEquals(expected = "deny", actual = outcome.decision)
-            assertContains(charSequence = outcome.reason, other = "because it names an unknown setting, pr.merge")
+            assertContains(
+                charSequence = outcome.reason,
+                other = "because it names an unknown setting, github.repository.pull-request.merge",
+            )
         }
     }
 
@@ -517,22 +533,22 @@ class ConfigurationTest {
             sandbox.configure(
                 configuration =
                     """
-                    [release]
-                    createDraft = "allowed"
+                    [github.repository.release]
+                    create-draft = "allowed"
                     """.trimIndent(),
             )
 
             // Act
             val outcome =
                 sandbox.respondTo(
-                    payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"),
+                    payload = bashPayload(command = DRAFT_RELEASE_CREATION),
                 )
 
             // Assert
             assertEquals(expected = "deny", actual = outcome.decision)
             assertContains(
                 charSequence = outcome.reason,
-                other = """because release.createDraft is not one of "allow", "ask", "deny"""",
+                other = """because github.repository.release.create-draft is not one of "allow", "ask", "deny"""",
             )
         }
     }
@@ -544,14 +560,15 @@ class ConfigurationTest {
             sandbox.configure(
                 configuration =
                     """
-                    release.createDraft = "ask"
+                    github.repository.release.create-draft = "ask"
                     """.trimIndent(),
             )
+            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
 
             // Act
             val outcome =
                 sandbox.respondTo(
-                    payload = bashPayload(command = "gh release create v1.0.0 --draft --title x"),
+                    payload = bashPayload(command = DRAFT_RELEASE_CREATION),
                 )
 
             // Assert
@@ -599,11 +616,11 @@ class ConfigurationTest {
             sandbox.configure(
                 configuration =
                     """
-                    [git]
-                    pushToNonDefaultBranch = "allow"
+                    [github.repository.branch]
+                    push-non-default = "allow"
 
-                    [release]
-                    createDraft = "deny"
+                    [github.repository.release]
+                    create-draft = "deny"
                     """.trimIndent(),
             )
 
