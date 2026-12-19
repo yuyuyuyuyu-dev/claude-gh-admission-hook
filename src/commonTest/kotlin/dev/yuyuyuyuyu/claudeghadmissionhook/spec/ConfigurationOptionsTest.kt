@@ -95,12 +95,12 @@ class ConfigurationOptionsTest {
 
             // Act
             val decisions =
-                DECISION_FOR_EACH_RULE_UNDER_AN_ALLOWED_PARENT.keys.associateWith { rule ->
+                DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT.keys.associateWith { rule ->
                     sandbox.configure(
                         configuration =
                             """
                             [github.repository.branch]
-                            force-push = "allow"
+                            force-push = "deny"
                             force-push-non-default = "$rule"
                             """.trimIndent(),
                     )
@@ -108,7 +108,7 @@ class ConfigurationOptionsTest {
                 }
 
             // Assert
-            assertEquals(expected = DECISION_FOR_EACH_RULE_UNDER_AN_ALLOWED_PARENT, actual = decisions)
+            assertEquals(expected = DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT, actual = decisions)
         }
     }
 
@@ -177,12 +177,12 @@ class ConfigurationOptionsTest {
 
             // Act
             val decisions =
-                DECISION_FOR_EACH_RULE_UNDER_AN_ALLOWED_PARENT.keys.associateWith { rule ->
+                DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT.keys.associateWith { rule ->
                     sandbox.configure(
                         configuration =
                             """
                             [github.repository.pull-request]
-                            create = "allow"
+                            create = "deny"
                             create-draft = "$rule"
                             """.trimIndent(),
                     )
@@ -190,7 +190,7 @@ class ConfigurationOptionsTest {
                 }
 
             // Assert
-            assertEquals(expected = DECISION_FOR_EACH_RULE_UNDER_AN_ALLOWED_PARENT, actual = decisions)
+            assertEquals(expected = DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT, actual = decisions)
         }
     }
 
@@ -232,12 +232,12 @@ class ConfigurationOptionsTest {
 
             // Act
             val decisions =
-                DECISION_FOR_EACH_RULE_UNDER_AN_ALLOWED_PARENT.keys.associateWith { rule ->
+                DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT.keys.associateWith { rule ->
                     sandbox.configure(
                         configuration =
                             """
                             [github.repository.pull-request]
-                            edit = "allow"
+                            edit = "deny"
                             edit-draft = "$rule"
                             """.trimIndent(),
                     )
@@ -245,7 +245,7 @@ class ConfigurationOptionsTest {
                 }
 
             // Assert
-            assertEquals(expected = DECISION_FOR_EACH_RULE_UNDER_AN_ALLOWED_PARENT, actual = decisions)
+            assertEquals(expected = DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT, actual = decisions)
         }
     }
 
@@ -287,12 +287,12 @@ class ConfigurationOptionsTest {
 
             // Act
             val decisions =
-                DECISION_FOR_EACH_RULE_UNDER_AN_ALLOWED_PARENT.keys.associateWith { rule ->
+                DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT.keys.associateWith { rule ->
                     sandbox.configure(
                         configuration =
                             """
                             [github.repository.release]
-                            create = "allow"
+                            create = "deny"
                             create-draft = "$rule"
                             """.trimIndent(),
                     )
@@ -300,7 +300,7 @@ class ConfigurationOptionsTest {
                 }
 
             // Assert
-            assertEquals(expected = DECISION_FOR_EACH_RULE_UNDER_AN_ALLOWED_PARENT, actual = decisions)
+            assertEquals(expected = DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT, actual = decisions)
         }
     }
 
@@ -342,12 +342,12 @@ class ConfigurationOptionsTest {
 
             // Act
             val decisions =
-                DECISION_FOR_EACH_RULE_UNDER_AN_ALLOWED_PARENT.keys.associateWith { rule ->
+                DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT.keys.associateWith { rule ->
                     sandbox.configure(
                         configuration =
                             """
                             [github.repository.release]
-                            edit = "allow"
+                            edit = "deny"
                             edit-draft = "$rule"
                             """.trimIndent(),
                     )
@@ -355,7 +355,7 @@ class ConfigurationOptionsTest {
                 }
 
             // Assert
-            assertEquals(expected = DECISION_FOR_EACH_RULE_UNDER_AN_ALLOWED_PARENT, actual = decisions)
+            assertEquals(expected = DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT, actual = decisions)
         }
     }
 
@@ -448,8 +448,6 @@ class ConfigurationOptionsTest {
 }
 
 private val DECISION_FOR_EACH_RULE = mapOf("allow" to null, "ask" to "ask", "deny" to "deny")
-
-private val DECISION_FOR_EACH_RULE_UNDER_AN_ALLOWED_PARENT = DECISION_FOR_EACH_RULE + ("inherit" to null)
 
 private val DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT = DECISION_FOR_EACH_RULE + ("inherit" to "deny")
 
