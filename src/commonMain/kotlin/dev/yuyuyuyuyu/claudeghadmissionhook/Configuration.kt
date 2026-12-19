@@ -35,6 +35,8 @@ class Configuration(
         return if (rule == Rule.INHERIT) write.follows?.let(::ruleFor) ?: Rule.DENY else rule
     }
 
+    fun mayLetThrough(write: Write) = listOfNotNull(write, write.follows).any { ruleFor(it) != Rule.DENY }
+
     val enabled get() = Write.entries.filter { ruleFor(it) != Rule.DENY }
 }
 

@@ -154,4 +154,104 @@ class UnconditionedWriteTest {
             assertNull(actual = outcome.decision)
         }
     }
+
+    @Test
+    fun `should let the default branch be pushed when only other branches are denied`() {
+        // Arrange
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
+            sandbox.configure(
+                configuration =
+                    """
+                    [github.repository.branch]
+                    push = "allow"
+                    push-non-default = "deny"
+                    """.trimIndent(),
+            )
+
+            // Act
+            val outcome =
+                sandbox.respondTo(
+                    payload = bashPayload(command = "git push origin refs/heads/main"),
+                    directory = sandbox.repositoryPath,
+                )
+
+            // Assert
+            assertNull(actual = outcome.decision)
+        }
+    }
+
+    @Test
+    fun `should ask when a branch that needs asking is pushed along with the default branch`() {
+        // Arrange
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
+            sandbox.git("branch", "feature/x")
+            sandbox.configure(
+                configuration =
+                    """
+                    [github.repository.branch]
+                    push = "allow"
+                    push-non-default = "ask"
+                    """.trimIndent(),
+            )
+
+            // Act
+            val outcome =
+                sandbox.respondTo(
+                    payload = bashPayload(command = "git push origin refs/heads/main refs/heads/feature/x"),
+                    directory = sandbox.repositoryPath,
+                )
+
+            // Assert
+            assertEquals(expected = "ask", actual = outcome.decision)
+        }
+    }
+
+    @Test
+    fun `should deny pushing a branch that is denied along with the default branch`() {
+        // Arrange
+        Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
+            sandbox.git("branch", "feature/x")
+            sandbox.configure(
+                configuration =
+                    """
+                    [github.repository.branch]
+                    push = "allow"
+                    push-non-default = "deny"
+                    """.trimIndent(),
+            )
+
+            // Act
+            val outcome =
+                sandbox.respondTo(
+                    payload = bashPayload(command = "git push origin refs/heads/main refs/heads/feature/x"),
+                    directory = sandbox.repositoryPath,
+                )
+
+            // Assert
+            assertEquals(expected = "deny", actual = outcome.decision)
+        }
+    }
+
+    @Test
+    fun `should let a pull request that is ready for review be edited when only drafts are denied`() {
+        // Arrange
+        Sandbox().use { sandbox ->
+            sandbox.configure(
+                configuration =
+                    """
+                    [github.repository.pull-request]
+                    edit = "allow"
+                    edit-draft = "deny"
+                    """.trimIndent(),
+            )
+            sandbox.gitHub(answers = GITHUB_WITH_A_PULL_REQUEST_READY_FOR_REVIEW)
+
+            // Act
+            val outcome =
+                sandbox.respondTo(payload = bashPayload(command = "gh pr edit 5 -R github.com/owner/repo --body z"))
+
+            // Assert
+            assertNull(actual = outcome.decision)
+        }
+    }
 }

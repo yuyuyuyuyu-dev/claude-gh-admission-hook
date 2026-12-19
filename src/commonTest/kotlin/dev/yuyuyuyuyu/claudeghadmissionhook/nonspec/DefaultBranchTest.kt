@@ -237,7 +237,7 @@ class DefaultBranchTest {
             assertContains(
                 charSequence = outcome.reason,
                 other =
-                    "`git push` is let through only after this hook has made sure that it does not push to the " +
+                    "`git push` is let through only after this hook has found out whether it pushes to the " +
                         "default branch, and that could not be done",
             )
         }

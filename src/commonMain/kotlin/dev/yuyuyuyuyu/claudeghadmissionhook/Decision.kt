@@ -63,7 +63,7 @@ class Decision(
             }
 
             is Verdict.Writes -> {
-                enable(verdict.write, because = verdict.because)
+                if (!configuration.mayLetThrough(verdict.write)) enable(verdict.write, because = verdict.because)
                 verdict.verdict?.let { file(it) }.orEmpty()
             }
 
@@ -101,7 +101,7 @@ class Decision(
                 judge(
                     push = push,
                     directory = directory,
-                    enabled = { configuration.ruleFor(it) != Rule.DENY },
+                    mayLetThrough = configuration::mayLetThrough,
                     access = configuration.access,
                 )
             }
