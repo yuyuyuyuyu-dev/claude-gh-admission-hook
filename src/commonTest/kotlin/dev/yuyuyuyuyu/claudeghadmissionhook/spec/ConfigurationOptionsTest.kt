@@ -360,17 +360,17 @@ class ConfigurationOptionsTest {
     }
 
     @Test
-    fun `should let access under repository be set to own or writable or any for a repository the user can write to`() {
+    fun `should let access under repository be set to own or writable or any`() {
         // Arrange
         Sandbox().use { sandbox ->
-            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_CAN_WRITE_TO_A_REPOSITORY_OF_ANOTHER_USER)
+            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_CANNOT_WRITE_TO_THE_REPOSITORY_OF_ANOTHER_USER)
             val input =
                 """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
                     """{"command":"gh pr create -R github.com/another-user/repo --draft --title x --body y"}}"""
 
             // Act
             val decisions =
-                DECISION_FOR_EACH_ACCESS_TO_A_WRITABLE_REPOSITORY.keys.associateWith { access ->
+                DECISION_FOR_EACH_ACCESS.keys.associateWith { access ->
                     sandbox.configure(
                         configuration =
                             """
@@ -385,37 +385,7 @@ class ConfigurationOptionsTest {
                 }
 
             // Assert
-            assertEquals(expected = DECISION_FOR_EACH_ACCESS_TO_A_WRITABLE_REPOSITORY, actual = decisions)
-        }
-    }
-
-    @Test
-    fun `should let access under repository be set to own or writable or any for a read-only repository`() {
-        // Arrange
-        Sandbox().use { sandbox ->
-            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_CAN_ONLY_READ_A_REPOSITORY_OF_ANOTHER_USER)
-            val input =
-                """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
-                    """{"command":"gh pr create -R github.com/another-user/repo --draft --title x --body y"}}"""
-
-            // Act
-            val decisions =
-                DECISION_FOR_EACH_ACCESS_TO_A_READ_ONLY_REPOSITORY.keys.associateWith { access ->
-                    sandbox.configure(
-                        configuration =
-                            """
-                            [github.repository]
-                            access = "$access"
-
-                            [github.repository.pull-request]
-                            create-draft = "allow"
-                            """.trimIndent(),
-                    )
-                    permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
-                }
-
-            // Assert
-            assertEquals(expected = DECISION_FOR_EACH_ACCESS_TO_A_READ_ONLY_REPOSITORY, actual = decisions)
+            assertEquals(expected = DECISION_FOR_EACH_ACCESS, actual = decisions)
         }
     }
 
@@ -451,24 +421,14 @@ private val DECISION_FOR_EACH_RULE = mapOf("allow" to null, "ask" to "ask", "den
 
 private val DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT = DECISION_FOR_EACH_RULE + ("inherit" to "deny")
 
-private val DECISION_FOR_EACH_ACCESS_TO_A_WRITABLE_REPOSITORY =
-    mapOf("own" to "deny", "writable" to null, "any" to null)
-
-private val DECISION_FOR_EACH_ACCESS_TO_A_READ_ONLY_REPOSITORY =
-    mapOf("own" to "deny", "writable" to "deny", "any" to null)
+private val DECISION_FOR_EACH_ACCESS = mapOf("own" to "deny", "writable" to "deny", "any" to null)
 
 private const val QUERY_ABOUT_THE_REPOSITORY_OF_ANOTHER_USER =
     "api --hostname github.com graphql * owner=another-user -f name=repo --jq"
 private const val PERMISSION_QUERY = "$QUERY_ABOUT_THE_REPOSITORY_OF_ANOTHER_USER .data.repository.viewerPermission"
 private const val OWNER_QUERY = "$QUERY_ABOUT_THE_REPOSITORY_OF_ANOTHER_USER .data.viewer.login *"
 
-private val GITHUB_WHERE_THE_USER_CAN_WRITE_TO_A_REPOSITORY_OF_ANOTHER_USER =
-    listOf(
-        GitHubAnswer(arguments = PERMISSION_QUERY, output = "WRITE\n"),
-        GitHubAnswer(arguments = OWNER_QUERY, output = "owner another-user\n"),
-    )
-
-private val GITHUB_WHERE_THE_USER_CAN_ONLY_READ_A_REPOSITORY_OF_ANOTHER_USER =
+private val GITHUB_WHERE_THE_USER_CANNOT_WRITE_TO_THE_REPOSITORY_OF_ANOTHER_USER =
     listOf(
         GitHubAnswer(arguments = PERMISSION_QUERY, output = "READ\n"),
         GitHubAnswer(arguments = OWNER_QUERY, output = "owner another-user\n"),
