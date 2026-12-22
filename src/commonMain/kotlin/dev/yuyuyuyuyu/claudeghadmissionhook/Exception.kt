@@ -164,6 +164,13 @@ private val COMMANDS =
                 ),
             judge = ::editedRelease,
         ),
+        ExceptionalCommand(
+            write = Write.RE_RUN_WORKFLOW_RUN,
+            path = listOf("run", "rerun"),
+            valueFlags = listOf("-j", "--job", "-R", "--repo"),
+            boolFlags = listOf("-d", "--debug", "--failed", "-h", "--help"),
+            judge = ::reRunWorkflowRun,
+        ),
     )
 
 class Value(

@@ -4,6 +4,7 @@ private val BRANCH = listOf("github", "repository", "branch")
 private val TAG = listOf("github", "repository", "tag")
 private val PULL_REQUEST = listOf("github", "repository", "pull-request")
 private val RELEASE = listOf("github", "repository", "release")
+private val ACTIONS = listOf("github", "repository", "actions")
 
 enum class Write(
     val key: List<String>,
@@ -99,6 +100,11 @@ enum class Write(
             "editing a draft release, as in `gh release edit TAG -R HOST/OWNER/REPO --notes NOTES` where TAG is " +
                 "the tag the draft release was created with",
         follows = EDIT_RELEASE,
+    ),
+    RE_RUN_WORKFLOW_RUN(
+        key = ACTIONS + "re-run",
+        action = "re-run a workflow run",
+        exception = "re-running a workflow run, as in `gh run rerun RUN-ID -R HOST/OWNER/REPO`",
     ),
     WRITE_CONFIGURATION(
         key = listOf("hook", "write-configuration"),
