@@ -19,6 +19,8 @@ private val VALUE_FLAGS =
         "-t",
         "--template",
         "--cache",
+        "-p",
+        "--preview",
     )
 private val BOOL_FLAGS =
     listOf(
@@ -28,9 +30,11 @@ private val BOOL_FLAGS =
         "--silent",
         "--slurp",
         "--verbose",
+        "--allow-escape-sequences",
         "-h",
         "--help",
     )
+private val HELP_FLAGS = listOf("-h", "--help")
 private val FIELD_FLAGS = listOf("-f", "--raw-field", "-F", "--field")
 
 private val MUTATION = Regex("""(?i)\bmutation\b""")
@@ -46,6 +50,7 @@ private class Api {
     var opaqueQuery = false
     var expandedQuery = false
     var flagLike: String? = null
+    var showsHelp = false
 
     fun method(
         value: String,
@@ -116,7 +121,7 @@ private class ApiReader(
             value == "--" -> endFlags()
             value.startsWith("--") && '=' in value -> inline(value, token)
             value in VALUE_FLAGS -> separate(value)
-            value in BOOL_FLAGS -> index += 1
+            value in BOOL_FLAGS -> switch(value)
             else -> other(value, token)
         }
     }
@@ -124,6 +129,11 @@ private class ApiReader(
     private fun endFlags() {
         if (api.endpoint == null) api.endpoint = args.getOrNull(index + 1)?.value
         ended = true
+    }
+
+    private fun switch(flag: String) {
+        if (flag in HELP_FLAGS) api.showsHelp = true
+        index += 1
     }
 
     private fun inline(
@@ -136,6 +146,7 @@ private class ApiReader(
             name == "--method" -> api.method(value, token.raw)
             name in FIELD_FLAGS -> api.field(value, token)
             name == "--input" -> api.input()
+            name == "--help" -> api.showsHelp = value in TRUE_VALUES
             name !in VALUE_FLAGS && name !in BOOL_FLAGS -> throw Unanalyzable("unknown flag $name")
         }
         index += 1
@@ -160,6 +171,7 @@ private class ApiReader(
             value.startsWith("-f") && value.length > 2 -> api.field(value.substring(2), token)
             value.startsWith("-F") && value.length > 2 -> api.field(value.substring(2), token)
             value.startsWith("-H") && value.length > 2 -> Unit
+            value.startsWith("-p") && value.length > 2 -> Unit
             value.startsWith('-') -> throw Unanalyzable("unknown flag $value")
             else -> api.positional(value, token)
         }
@@ -200,6 +212,10 @@ private fun judgeApi(api: Api): Verdict? {
                     "flag, so it could turn out to be a flag that changes the request. Start it with literal " +
                     "text, or write it out literally.",
             )
+        }
+
+        api.showsHelp -> {
+            null
         }
 
         endpoint == null -> {
