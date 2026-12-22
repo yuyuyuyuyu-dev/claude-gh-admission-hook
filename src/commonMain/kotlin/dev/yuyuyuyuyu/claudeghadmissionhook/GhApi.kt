@@ -19,6 +19,8 @@ private val VALUE_FLAGS =
         "-t",
         "--template",
         "--cache",
+        "-p",
+        "--preview",
     )
 private val BOOL_FLAGS =
     listOf(
@@ -169,6 +171,7 @@ private class ApiReader(
             value.startsWith("-f") && value.length > 2 -> api.field(value.substring(2), token)
             value.startsWith("-F") && value.length > 2 -> api.field(value.substring(2), token)
             value.startsWith("-H") && value.length > 2 -> Unit
+            value.startsWith("-p") && value.length > 2 -> Unit
             value.startsWith('-') -> throw Unanalyzable("unknown flag $value")
             else -> api.positional(value, token)
         }
