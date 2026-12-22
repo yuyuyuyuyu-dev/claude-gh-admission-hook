@@ -360,6 +360,33 @@ class ConfigurationOptionsTest {
     }
 
     @Test
+    fun `should let re-run under actions be set to allow or ask or deny`() {
+        // Arrange
+        Sandbox().use { sandbox ->
+            sandbox.gitHub(answers = GITHUB_WHERE_THE_USER_OWNS_THE_REPOSITORY)
+            val input =
+                """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
+                    """{"command":"gh run rerun 123 -R github.com/owner/repo"}}"""
+
+            // Act
+            val decisions =
+                DECISION_FOR_EACH_RULE.keys.associateWith { rule ->
+                    sandbox.configure(
+                        configuration =
+                            """
+                            [github.repository.actions]
+                            re-run = "$rule"
+                            """.trimIndent(),
+                    )
+                    permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
+                }
+
+            // Assert
+            assertEquals(expected = DECISION_FOR_EACH_RULE, actual = decisions)
+        }
+    }
+
+    @Test
     fun `should let access under repository be set to own or writable or any`() {
         // Arrange
         Sandbox().use { sandbox ->

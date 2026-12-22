@@ -158,5 +158,6 @@ private fun denial(empty: List<EmptyCommit>): String {
     val more = if (empty.size > SHOWN_COMMITS) " and ${empty.size - SHOWN_COMMITS} more" else ""
     return "`git push` would send an empty commit, one that changes no file: $shown$more. An empty commit may not " +
         "be pushed. Take it off the branch, as with `git rebase --no-keep-empty --force-rebase BASE`, and push " +
-        "again. If it was made to start CI again, ask the user to rerun CI instead."
+        "again. If it was made to start CI again, re-run CI instead where the user has enabled that, or ask the " +
+        "user to."
 }
