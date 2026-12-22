@@ -127,7 +127,7 @@ fun namesCommand(word: String) =
         word in GH_ALIASES ||
         (READ_GH_COMMANDS + BARE_READ_GH_COMMANDS).any { it[0] == word }
 
-fun checkSubcommand(args: List<Token>) = SubcommandReader(args).read()
+fun checkSubcommand(args: List<Token>) = if (onlyShowsHelp(args)) null else SubcommandReader(args).read()
 
 private class SubcommandReader(
     private val args: List<Token>,
