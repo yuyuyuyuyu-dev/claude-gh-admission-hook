@@ -2,7 +2,7 @@ package dev.yuyuyuyuyu.claudeghadmissionhook
 
 private val REPO_FLAGS = listOf("-R", "--repo")
 private val DRAFT_FLAGS = listOf("-d", "--draft")
-private val TRUE_VALUES = listOf("1", "t", "T", "true", "TRUE", "True")
+val TRUE_VALUES = listOf("1", "t", "T", "true", "TRUE", "True")
 
 private val REPOSITORY = Regex("""^([A-Za-z0-9.-]+)/([A-Za-z0-9._-]+)/([A-Za-z0-9._-]+)\z""")
 private val TAG = Regex("""^[A-Za-z0-9._/+@-]+\z""")
