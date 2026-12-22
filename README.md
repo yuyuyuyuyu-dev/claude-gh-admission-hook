@@ -17,7 +17,31 @@ Online storage is not reachable from my command line, so it was never a problem 
 
 ## What it does
 
-TODO
+It denies Claude Code's writes to GitHub, such as pushing a branch or creating a pull request, unless you enable them.
+
+### Enable writes
+
+Choose what to let through in `~/.config/claude-gh-admission-hook/config.toml`, or under `$XDG_CONFIG_HOME` when it is set. For example:
+
+```toml
+[github.repository]
+access = "own"
+
+[github.repository.branch]
+push-non-default = "allow"
+
+[github.repository.pull-request]
+create-draft = "ask"
+```
+
+- `allow` lets the write through, `ask` asks you first, and `deny` denies it.
+- `access` limits writes to repositories you own (`own`) or can write to (`writable`), or sets no limit (`any`).
+
+Unless you set it otherwise, the hook also asks you before Claude Code edits this file.
+
+### When in doubt, deny
+
+This hook is developed on one principle: when in doubt, deny. If it is unclear whether a command writes to GitHub, the hook should deny it. Denying a harmless command by mistake costs a little time, but letting a write through by mistake may be impossible to undo.
 
 ## How to use
 
