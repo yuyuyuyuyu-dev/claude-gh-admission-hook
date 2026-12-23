@@ -67,8 +67,6 @@ If the hook could judge every command correctly, there would be no doubt to sett
 
 I accept the first to avoid the second.
 
-Access is read-only by default for the same reason. What I provide must not change without my knowing: if a user asked me about a feature added that way, I could not answer. It also follows the principle of least privilege.
-
 ## License
 
 [MIT](LICENSE)
