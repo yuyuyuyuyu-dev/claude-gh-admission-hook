@@ -58,7 +58,16 @@ After installing it, register it in `~/.claude/settings.json` as a `PreToolUse` 
 
 ## Development policy
 
-When in doubt, deny. If it is unclear whether a command writes to GitHub, the hook should deny it. Denying a harmless command by mistake costs a little time, but letting a write through by mistake may be impossible to undo.
+When in doubt, deny. If it is unclear whether a command writes to GitHub, the hook should deny it. This goes for everyone who works on this hook, AI coding agents included.
+
+If the hook could judge every command correctly, there would be no doubt to settle. In practice, edge cases keep turning up, so I weighed the two mistakes it can make:
+
+- **Denying a harmless command** is a bug, and fixing the bug is all it takes.
+- **Letting a write through**, such as one that deletes a repository, may be impossible to undo.
+
+I accept the first to avoid the second.
+
+Access is read-only by default for the same reason. What I provide must not change without my knowing: if a user asked me about a feature added that way, I could not answer. It also follows the principle of least privilege.
 
 ## License
 
