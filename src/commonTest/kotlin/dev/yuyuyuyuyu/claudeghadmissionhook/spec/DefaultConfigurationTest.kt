@@ -4,21 +4,27 @@ import dev.yuyuyuyuyu.claudeghadmissionhook.respond
 import dev.yuyuyuyuyu.claudeghadmissionhook.spec.Sandbox.InitialRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class DefaultConfigurationTest {
     @Test
-    fun `should deny a write to GitHub when the user has enabled none`() {
+    fun `should keep access to GitHub read-only by default`() {
         // Arrange
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
-            val input =
+            val read =
+                """{"cwd":"${sandbox.repositoryPath}","tool_name":"Bash","tool_input":""" +
+                    """{"command":"gh pr view 1 -R github.com/owner/repo"}}"""
+            val write =
                 """{"cwd":"${sandbox.repositoryPath}","tool_name":"Bash","tool_input":""" +
                     """{"command":"git push -u origin refs/heads/feature/x"}}"""
 
             // Act
-            val output = respond(input = input.encodeToByteArray())
+            val outputForRead = respond(input = read.encodeToByteArray())
+            val outputForWrite = respond(input = write.encodeToByteArray())
 
             // Assert
-            assertEquals(expected = "deny", actual = permissionDecisionIn(output = output))
+            assertNull(actual = outputForRead)
+            assertEquals(expected = "deny", actual = permissionDecisionIn(output = outputForWrite))
         }
     }
 
