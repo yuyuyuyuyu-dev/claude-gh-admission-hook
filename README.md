@@ -7,6 +7,7 @@ A hook that restricts how Claude Code reaches GitHub.
 - [Why it was made](#why-it-was-made)
 - [What it does](#what-it-does)
 - [How to use](#how-to-use)
+- [Development policy](#development-policy)
 - [License](#license)
 
 ## Why it was made
@@ -17,7 +18,7 @@ Online storage is not reachable from my command line, so it was never a problem 
 
 ## What it does
 
-It denies Claude Code's writes to GitHub, such as pushing a branch or creating a pull request, unless you enable them.
+By default, it keeps Claude Code's access to GitHub read-only. Writes, such as pushing a branch or creating a pull request, are denied unless you enable them.
 
 ### Enable writes
 
@@ -39,10 +40,6 @@ create-draft = "ask"
 
 Unless you set it otherwise, the hook also asks you before Claude Code edits this file.
 
-### When in doubt, deny
-
-This hook is developed on one principle: when in doubt, deny. If it is unclear whether a command writes to GitHub, the hook should deny it. Denying a harmless command by mistake costs a little time, but letting a write through by mistake may be impossible to undo.
-
 ## How to use
 
 ### Requirements
@@ -58,6 +55,10 @@ kotlinstall install https://github.com/yuyuyuyuyu-dev/claude-gh-admission-hook.g
 ### Register the hook
 
 After installing it, register it in `~/.claude/settings.json` as a `PreToolUse` hook. Asking Claude Code to do that is probably the easiest way, since it appears to carry documentation on the current structure of the file.
+
+## Development policy
+
+When in doubt, deny. If it is unclear whether a command writes to GitHub, the hook should deny it. Denying a harmless command by mistake costs a little time, but letting a write through by mistake may be impossible to undo.
 
 ## License
 
