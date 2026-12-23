@@ -4,8 +4,25 @@ import dev.yuyuyuyuyu.claudeghadmissionhook.respond
 import dev.yuyuyuyuyu.claudeghadmissionhook.spec.Sandbox.InitialRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class DefaultConfigurationTest {
+    @Test
+    fun `should let GitHub be read when the user has enabled no write`() {
+        // Arrange
+        Sandbox().use { sandbox ->
+            val input =
+                """{"cwd":"${sandbox.root}","tool_name":"Bash","tool_input":""" +
+                    """{"command":"gh pr view 1 -R github.com/owner/repo"}}"""
+
+            // Act
+            val output = respond(input = input.encodeToByteArray())
+
+            // Assert
+            assertNull(actual = output)
+        }
+    }
+
     @Test
     fun `should deny a write to GitHub when the user has enabled none`() {
         // Arrange
