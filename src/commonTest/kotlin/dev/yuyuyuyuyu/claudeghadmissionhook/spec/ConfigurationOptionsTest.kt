@@ -333,7 +333,7 @@ private fun assertDecisions(
     configuration: (value: String) -> String,
     workingDirectory: String,
     command: String,
-    expected: Map<String, String?>,
+    expected: List<ExpectedDecision>,
 ) {
     assertDecisions(
         sandbox = sandbox,
@@ -347,22 +347,42 @@ private fun assertDecisions(
     sandbox: Sandbox,
     configuration: (value: String) -> String,
     input: String,
-    expected: Map<String, String?>,
+    expected: List<ExpectedDecision>,
 ) {
-    val decisions =
-        expected.keys.associateWith { value ->
-            sandbox.configure(configuration = configuration(value).trimIndent())
-            permissionDecisionIn(output = respond(input = input.encodeToByteArray()))
-        }
+    for (expectation in expected) {
+        sandbox.configure(configuration = configuration(expectation.whenSetTo).trimIndent())
 
-    assertEquals(expected = expected, actual = decisions)
+        val output = respond(input = input.encodeToByteArray())
+
+        assertEquals(
+            expected = expectation.decision,
+            actual = permissionDecisionIn(output = output),
+            message = "The option was set to \"${expectation.whenSetTo}\".",
+        )
+    }
 }
 
-private val DECISION_FOR_EACH_POLICY = mapOf("allow" to null, "ask" to "ask", "deny" to "deny")
+private class ExpectedDecision(
+    val whenSetTo: String,
+    val decision: String?,
+)
 
-private val DECISION_FOR_EACH_POLICY_UNDER_A_DENIED_PARENT = DECISION_FOR_EACH_POLICY + ("inherit" to "deny")
+private val DECISION_FOR_EACH_POLICY =
+    listOf(
+        ExpectedDecision(whenSetTo = "allow", decision = null),
+        ExpectedDecision(whenSetTo = "ask", decision = "ask"),
+        ExpectedDecision(whenSetTo = "deny", decision = "deny"),
+    )
 
-private val DECISION_FOR_EACH_ACCESS = mapOf("own" to "deny", "writable" to "deny", "any" to null)
+private val DECISION_FOR_EACH_POLICY_UNDER_A_DENIED_PARENT =
+    DECISION_FOR_EACH_POLICY + ExpectedDecision(whenSetTo = "inherit", decision = "deny")
+
+private val DECISION_FOR_EACH_ACCESS =
+    listOf(
+        ExpectedDecision(whenSetTo = "own", decision = "deny"),
+        ExpectedDecision(whenSetTo = "writable", decision = "deny"),
+        ExpectedDecision(whenSetTo = "any", decision = null),
+    )
 
 private const val QUERY_ABOUT_THE_REPOSITORY_OF_ANOTHER_USER =
     "api --hostname github.com graphql * owner=another-user -f name=repo --jq"
