@@ -11,10 +11,10 @@ class ConfigurationOptionsTest {
         Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { rule ->
+                configuration = { value ->
                     """
                     [github.repository.branch]
-                    push = "$rule"
+                    push = "$value"
                     """
                 },
                 workingDirectory = sandbox.repositoryPath,
@@ -29,11 +29,11 @@ class ConfigurationOptionsTest {
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { rule ->
+                configuration = { value ->
                     """
                     [github.repository.branch]
                     push = "deny"
-                    push-non-default = "$rule"
+                    push-non-default = "$value"
                     """
                 },
                 workingDirectory = sandbox.repositoryPath,
@@ -48,10 +48,10 @@ class ConfigurationOptionsTest {
         Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { rule ->
+                configuration = { value ->
                     """
                     [github.repository.branch]
-                    force-push = "$rule"
+                    force-push = "$value"
                     """
                 },
                 workingDirectory = sandbox.repositoryPath,
@@ -66,11 +66,11 @@ class ConfigurationOptionsTest {
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { rule ->
+                configuration = { value ->
                     """
                     [github.repository.branch]
                     force-push = "deny"
-                    force-push-non-default = "$rule"
+                    force-push-non-default = "$value"
                     """
                 },
                 workingDirectory = sandbox.repositoryPath,
@@ -87,10 +87,10 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { rule ->
+                configuration = { value ->
                     """
                     [github.repository.tag]
-                    push = "$rule"
+                    push = "$value"
                     """
                 },
                 workingDirectory = sandbox.repositoryPath,
@@ -107,10 +107,10 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { rule ->
+                configuration = { value ->
                     """
                     [github.repository.pull-request]
-                    create = "$rule"
+                    create = "$value"
                     """
                 },
                 workingDirectory = sandbox.root,
@@ -127,11 +127,11 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { rule ->
+                configuration = { value ->
                     """
                     [github.repository.pull-request]
                     create = "deny"
-                    create-draft = "$rule"
+                    create-draft = "$value"
                     """
                 },
                 workingDirectory = sandbox.root,
@@ -148,10 +148,10 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { rule ->
+                configuration = { value ->
                     """
                     [github.repository.pull-request]
-                    edit = "$rule"
+                    edit = "$value"
                     """
                 },
                 workingDirectory = sandbox.root,
@@ -168,11 +168,11 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { rule ->
+                configuration = { value ->
                     """
                     [github.repository.pull-request]
                     edit = "deny"
-                    edit-draft = "$rule"
+                    edit-draft = "$value"
                     """
                 },
                 workingDirectory = sandbox.root,
@@ -189,10 +189,10 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { rule ->
+                configuration = { value ->
                     """
                     [github.repository.release]
-                    create = "$rule"
+                    create = "$value"
                     """
                 },
                 workingDirectory = sandbox.root,
@@ -209,11 +209,11 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { rule ->
+                configuration = { value ->
                     """
                     [github.repository.release]
                     create = "deny"
-                    create-draft = "$rule"
+                    create-draft = "$value"
                     """
                 },
                 workingDirectory = sandbox.root,
@@ -230,10 +230,10 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { rule ->
+                configuration = { value ->
                     """
                     [github.repository.release]
-                    edit = "$rule"
+                    edit = "$value"
                     """
                 },
                 workingDirectory = sandbox.root,
@@ -250,11 +250,11 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { rule ->
+                configuration = { value ->
                     """
                     [github.repository.release]
                     edit = "deny"
-                    edit-draft = "$rule"
+                    edit-draft = "$value"
                     """
                 },
                 workingDirectory = sandbox.root,
@@ -271,10 +271,10 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { rule ->
+                configuration = { value ->
                     """
                     [github.repository.actions]
-                    re-run = "$rule"
+                    re-run = "$value"
                     """
                 },
                 workingDirectory = sandbox.root,
@@ -291,10 +291,10 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { access ->
+                configuration = { value ->
                     """
                     [github.repository]
-                    access = "$access"
+                    access = "$value"
 
                     [github.repository.pull-request]
                     create-draft = "allow"
@@ -312,10 +312,10 @@ class ConfigurationOptionsTest {
         Sandbox().use { sandbox ->
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { rule ->
+                configuration = { value ->
                     """
                     [hook]
-                    write-configuration = "$rule"
+                    write-configuration = "$value"
                     """
                 },
                 input =
