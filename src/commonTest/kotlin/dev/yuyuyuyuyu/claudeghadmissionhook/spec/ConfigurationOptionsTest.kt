@@ -11,15 +11,15 @@ class ConfigurationOptionsTest {
         Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { policy ->
                     """
                     [github.repository.branch]
-                    push = "$value"
+                    push = "$policy"
                     """
                 },
                 workingDirectory = sandbox.repositoryPath,
                 command = "git push -u origin refs/heads/main",
-                expected = DECISION_FOR_EACH_RULE,
+                expected = DECISION_FOR_EACH_POLICY,
             )
         }
     }
@@ -29,16 +29,16 @@ class ConfigurationOptionsTest {
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { policy ->
                     """
                     [github.repository.branch]
                     push = "deny"
-                    push-non-default = "$value"
+                    push-non-default = "$policy"
                     """
                 },
                 workingDirectory = sandbox.repositoryPath,
                 command = "git push -u origin refs/heads/feature/x",
-                expected = DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT,
+                expected = DECISION_FOR_EACH_POLICY_UNDER_A_DENIED_PARENT,
             )
         }
     }
@@ -48,15 +48,15 @@ class ConfigurationOptionsTest {
         Sandbox(repository = InitialRepository.ON_THE_DEFAULT_BRANCH).use { sandbox ->
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { policy ->
                     """
                     [github.repository.branch]
-                    force-push = "$value"
+                    force-push = "$policy"
                     """
                 },
                 workingDirectory = sandbox.repositoryPath,
                 command = "git push --force-with-lease -u origin refs/heads/main",
-                expected = DECISION_FOR_EACH_RULE,
+                expected = DECISION_FOR_EACH_POLICY,
             )
         }
     }
@@ -66,16 +66,16 @@ class ConfigurationOptionsTest {
         Sandbox(repository = InitialRepository.ON_A_NON_DEFAULT_BRANCH).use { sandbox ->
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { policy ->
                     """
                     [github.repository.branch]
                     force-push = "deny"
-                    force-push-non-default = "$value"
+                    force-push-non-default = "$policy"
                     """
                 },
                 workingDirectory = sandbox.repositoryPath,
                 command = "git push --force-with-lease -u origin refs/heads/feature/x",
-                expected = DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT,
+                expected = DECISION_FOR_EACH_POLICY_UNDER_A_DENIED_PARENT,
             )
         }
     }
@@ -87,15 +87,15 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { policy ->
                     """
                     [github.repository.tag]
-                    push = "$value"
+                    push = "$policy"
                     """
                 },
                 workingDirectory = sandbox.repositoryPath,
                 command = "git push origin refs/tags/v1.0.0",
-                expected = DECISION_FOR_EACH_RULE,
+                expected = DECISION_FOR_EACH_POLICY,
             )
         }
     }
@@ -107,15 +107,15 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { policy ->
                     """
                     [github.repository.pull-request]
-                    create = "$value"
+                    create = "$policy"
                     """
                 },
                 workingDirectory = sandbox.root,
                 command = "gh pr create -R github.com/owner/repo --title x --body y",
-                expected = DECISION_FOR_EACH_RULE,
+                expected = DECISION_FOR_EACH_POLICY,
             )
         }
     }
@@ -127,16 +127,16 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { policy ->
                     """
                     [github.repository.pull-request]
                     create = "deny"
-                    create-draft = "$value"
+                    create-draft = "$policy"
                     """
                 },
                 workingDirectory = sandbox.root,
                 command = "gh pr create -R github.com/owner/repo --draft --title x --body y",
-                expected = DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT,
+                expected = DECISION_FOR_EACH_POLICY_UNDER_A_DENIED_PARENT,
             )
         }
     }
@@ -148,15 +148,15 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { policy ->
                     """
                     [github.repository.pull-request]
-                    edit = "$value"
+                    edit = "$policy"
                     """
                 },
                 workingDirectory = sandbox.root,
                 command = "gh pr edit 5 -R github.com/owner/repo --body z",
-                expected = DECISION_FOR_EACH_RULE,
+                expected = DECISION_FOR_EACH_POLICY,
             )
         }
     }
@@ -168,16 +168,16 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { policy ->
                     """
                     [github.repository.pull-request]
                     edit = "deny"
-                    edit-draft = "$value"
+                    edit-draft = "$policy"
                     """
                 },
                 workingDirectory = sandbox.root,
                 command = "gh pr edit 5 -R github.com/owner/repo --body z",
-                expected = DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT,
+                expected = DECISION_FOR_EACH_POLICY_UNDER_A_DENIED_PARENT,
             )
         }
     }
@@ -189,15 +189,15 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { policy ->
                     """
                     [github.repository.release]
-                    create = "$value"
+                    create = "$policy"
                     """
                 },
                 workingDirectory = sandbox.root,
                 command = "gh release create v1.0.0 -R github.com/owner/repo --title x --notes y",
-                expected = DECISION_FOR_EACH_RULE,
+                expected = DECISION_FOR_EACH_POLICY,
             )
         }
     }
@@ -209,16 +209,16 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { policy ->
                     """
                     [github.repository.release]
                     create = "deny"
-                    create-draft = "$value"
+                    create-draft = "$policy"
                     """
                 },
                 workingDirectory = sandbox.root,
                 command = "gh release create v1.0.0 -R github.com/owner/repo --draft --title x --notes y",
-                expected = DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT,
+                expected = DECISION_FOR_EACH_POLICY_UNDER_A_DENIED_PARENT,
             )
         }
     }
@@ -230,15 +230,15 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { policy ->
                     """
                     [github.repository.release]
-                    edit = "$value"
+                    edit = "$policy"
                     """
                 },
                 workingDirectory = sandbox.root,
                 command = "gh release edit v1.0.0 -R github.com/owner/repo --notes x",
-                expected = DECISION_FOR_EACH_RULE,
+                expected = DECISION_FOR_EACH_POLICY,
             )
         }
     }
@@ -250,16 +250,16 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { policy ->
                     """
                     [github.repository.release]
                     edit = "deny"
-                    edit-draft = "$value"
+                    edit-draft = "$policy"
                     """
                 },
                 workingDirectory = sandbox.root,
                 command = "gh release edit v1.0.0 -R github.com/owner/repo --notes x",
-                expected = DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT,
+                expected = DECISION_FOR_EACH_POLICY_UNDER_A_DENIED_PARENT,
             )
         }
     }
@@ -271,15 +271,15 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { policy ->
                     """
                     [github.repository.actions]
-                    re-run = "$value"
+                    re-run = "$policy"
                     """
                 },
                 workingDirectory = sandbox.root,
                 command = "gh run rerun 123 -R github.com/owner/repo",
-                expected = DECISION_FOR_EACH_RULE,
+                expected = DECISION_FOR_EACH_POLICY,
             )
         }
     }
@@ -291,10 +291,10 @@ class ConfigurationOptionsTest {
 
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { access ->
                     """
                     [github.repository]
-                    access = "$value"
+                    access = "$access"
 
                     [github.repository.pull-request]
                     create-draft = "allow"
@@ -312,17 +312,17 @@ class ConfigurationOptionsTest {
         Sandbox().use { sandbox ->
             assertDecisions(
                 sandbox = sandbox,
-                configuration = { value ->
+                configuration = { policy ->
                     """
                     [hook]
-                    write-configuration = "$value"
+                    write-configuration = "$policy"
                     """
                 },
                 input =
                     """{"cwd":"${sandbox.root}","tool_name":"Edit","tool_input":""" +
                         """{"file_path":"${sandbox.root}/home/.config/claude-gh-admission-hook/config.toml",""" +
                         """"old_string":"allow","new_string":"ask"}}""",
-                expected = DECISION_FOR_EACH_RULE,
+                expected = DECISION_FOR_EACH_POLICY,
             )
         }
     }
@@ -358,9 +358,9 @@ private fun assertDecisions(
     assertEquals(expected = expected, actual = decisions)
 }
 
-private val DECISION_FOR_EACH_RULE = mapOf("allow" to null, "ask" to "ask", "deny" to "deny")
+private val DECISION_FOR_EACH_POLICY = mapOf("allow" to null, "ask" to "ask", "deny" to "deny")
 
-private val DECISION_FOR_EACH_RULE_UNDER_A_DENIED_PARENT = DECISION_FOR_EACH_RULE + ("inherit" to "deny")
+private val DECISION_FOR_EACH_POLICY_UNDER_A_DENIED_PARENT = DECISION_FOR_EACH_POLICY + ("inherit" to "deny")
 
 private val DECISION_FOR_EACH_ACCESS = mapOf("own" to "deny", "writable" to "deny", "any" to null)
 
