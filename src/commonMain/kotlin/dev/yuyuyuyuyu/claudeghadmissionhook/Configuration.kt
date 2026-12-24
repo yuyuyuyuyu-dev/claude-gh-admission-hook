@@ -7,7 +7,7 @@ import platform.posix.getenv
 const val CONFIGURATION_DIRECTORY_NAME = "claude-gh-admission-hook"
 private const val FILE_NAME = "config.toml"
 
-enum class Rule(
+enum class Policy(
     val value: String,
 ) {
     ALLOW("allow"),
@@ -26,25 +26,25 @@ enum class Access(
 }
 
 class Configuration(
-    private val rules: Map<Write, Rule>,
+    private val policies: Map<Write, Policy>,
     val access: Access = Access.OWN,
     val problem: String? = null,
 ) {
-    fun ruleFor(write: Write): Rule {
-        val rule = rules[write] ?: if (write.follows == null) write.whenUnlisted else Rule.INHERIT
-        return if (rule == Rule.INHERIT) write.follows?.let(::ruleFor) ?: Rule.DENY else rule
+    fun policyFor(write: Write): Policy {
+        val policy = policies[write] ?: if (write.follows == null) write.whenUnlisted else Policy.INHERIT
+        return if (policy == Policy.INHERIT) write.follows?.let(::policyFor) ?: Policy.DENY else policy
     }
 
-    fun mayLetThrough(write: Write) = listOfNotNull(write, write.follows).any { ruleFor(it) != Rule.DENY }
+    fun mayLetThrough(write: Write) = listOfNotNull(write, write.follows).any { policyFor(it) != Policy.DENY }
 
-    val enabled get() = Write.entries.filter { ruleFor(it) != Rule.DENY }
+    val enabled get() = Write.entries.filter { policyFor(it) != Policy.DENY }
 }
 
 fun loadConfiguration(): Configuration =
     try {
-        configurationPath()?.let(::readText)?.let(::parseConfiguration) ?: Configuration(rules = emptyMap())
+        configurationPath()?.let(::readText)?.let(::parseConfiguration) ?: Configuration(policies = emptyMap())
     } catch (invalid: InvalidConfiguration) {
-        Configuration(rules = emptyMap(), problem = invalid.problem)
+        Configuration(policies = emptyMap(), problem = invalid.problem)
     }
 
 @OptIn(ExperimentalForeignApi::class)

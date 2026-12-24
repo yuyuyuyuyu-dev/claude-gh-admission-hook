@@ -39,9 +39,12 @@ fun parseConfiguration(text: String): Configuration {
         .entries
         .find { it.value > 1 }
         ?.let { throw InvalidConfiguration("${it.key.dotted()} is set more than once") }
-    val (access, rules) = settings.partition { (key, _) -> key == ACCESS_KEY }
+    val (access, policies) = settings.partition { (key, _) -> key == ACCESS_KEY }
     return Configuration(
-        rules = rules.associate { (key, node) -> writeAt(key).let { write -> write to ruleIn(key, node, write) } },
+        policies =
+            policies.associate { (key, node) ->
+                writeAt(key).let { write -> write to policyIn(key, node, write) }
+            },
         access = access.singleOrNull()?.let { (key, node) -> accessIn(key, node) } ?: Access.OWN,
     )
 }
@@ -79,14 +82,14 @@ private fun writeAt(key: List<String>): Write {
         ?: throw InvalidConfiguration("it names an unknown setting, ${key.dotted()}")
 }
 
-private fun ruleIn(
+private fun policyIn(
     key: List<String>,
     node: TomlNode,
     write: Write,
-): Rule {
-    val rules = Rule.entries.filter { it != Rule.INHERIT || write.follows != null }
-    return rules.find { it.value == textIn(node) }
-        ?: throw InvalidConfiguration("${key.dotted()} is not one of ${quoted(rules.map { it.value })}")
+): Policy {
+    val choices = Policy.entries.filter { it != Policy.INHERIT || write.follows != null }
+    return choices.find { it.value == textIn(node) }
+        ?: throw InvalidConfiguration("${key.dotted()} is not one of ${quoted(choices.map { it.value })}")
 }
 
 private fun accessIn(

@@ -7,7 +7,7 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-class InheritedRuleTest {
+class InheritedPolicyTest {
     @Test
     fun `should let a draft pull request through when only pull requests in general are allowed`() {
         // Arrange
@@ -33,7 +33,7 @@ class InheritedRuleTest {
     }
 
     @Test
-    fun `should follow the general rule when the draft rule is set to inherit`() {
+    fun `should follow the general setting when the draft setting is set to inherit`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(
@@ -110,7 +110,7 @@ class InheritedRuleTest {
     }
 
     @Test
-    fun `should deny every write when a setting without a general rule is set to inherit`() {
+    fun `should deny every write when a setting without a general one is set to inherit`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(
@@ -134,7 +134,7 @@ class InheritedRuleTest {
     }
 
     @Test
-    fun `should offer inherit as a value of a setting that has a general rule`() {
+    fun `should offer inherit as a value of a setting that has a general one`() {
         // Arrange
         Sandbox().use { sandbox ->
             sandbox.configure(
