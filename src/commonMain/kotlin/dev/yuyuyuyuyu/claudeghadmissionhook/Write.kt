@@ -12,7 +12,7 @@ enum class Write(
     val exception: String?,
     val follows: Write? = null,
     val instead: String? = null,
-    val whenUnlisted: Rule = Rule.DENY,
+    val whenUnlisted: Policy = Policy.DENY,
 ) {
     PUSH_BRANCH(
         key = BRANCH + "push",
@@ -110,6 +110,6 @@ enum class Write(
         key = listOf("hook", "write-configuration"),
         action = "change the configuration of this hook",
         exception = null,
-        whenUnlisted = Rule.ASK,
+        whenUnlisted = Policy.ASK,
     ),
 }

@@ -89,10 +89,12 @@ class Decision(
     private fun enable(
         write: Write,
         because: String?,
-    ): Rule {
-        val rule = configuration.ruleFor(write)
-        if (rule == Rule.DENY) throw Denied(notEnabled(write = write, because = because, configuration = configuration))
-        return rule
+    ): Policy {
+        val policy = configuration.policyFor(write)
+        if (policy == Policy.DENY) {
+            throw Denied(notEnabled(write = write, because = because, configuration = configuration))
+        }
+        return policy
     }
 
     private fun judgePushes() {
@@ -125,7 +127,7 @@ class Decision(
                 }
 
                 is Verdict.Exempted -> {
-                    if (enable(settled.write, because = settled.reason) == Rule.ASK) reasons += settled.reason
+                    if (enable(settled.write, because = settled.reason) == Policy.ASK) reasons += settled.reason
                 }
 
                 else -> {
@@ -188,7 +190,7 @@ fun notEnabled(
 ): String {
     val instead =
         configuration?.let { configured ->
-            Write.entries.find { it.follows == write && it.instead != null && configured.ruleFor(it) != Rule.DENY }
+            Write.entries.find { it.follows == write && it.instead != null && configured.policyFor(it) != Policy.DENY }
         }
     val denied = "This command would ${write.action}, a write the user has not enabled."
     return listOfNotNull(because, denied, instead?.instead).joinToString(" ")
