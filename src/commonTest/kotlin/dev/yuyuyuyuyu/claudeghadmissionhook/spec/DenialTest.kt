@@ -32,8 +32,14 @@ class DenialTest {
             // Assert
             assertEquals(expected = "deny", actual = permissionDecisionIn(output = output))
             val reason = permissionDecisionReasonIn(output = output).orEmpty()
-            assertContains(charSequence = reason, other = "pushing a non-default branch")
-            assertContains(charSequence = reason, other = "creating a draft pull request")
+            val enabledWrites =
+                reason
+                    .substringAfter(
+                        delimiter = "the only exceptions are the ones the user has enabled: ",
+                        missingDelimiterValue = "",
+                    ).substringBefore(delimiter = ". ")
+            assertContains(charSequence = enabledWrites, other = "pushing a non-default branch")
+            assertContains(charSequence = enabledWrites, other = "creating a draft pull request")
             assertFalse(actual = "creating a draft release" in reason)
         }
     }
