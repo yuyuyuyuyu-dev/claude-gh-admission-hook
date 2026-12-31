@@ -38,8 +38,15 @@ class DenialTest {
                         delimiter = "the only exceptions are the ones the user has enabled: ",
                         missingDelimiterValue = "",
                     ).substringBefore(delimiter = ". ")
-            assertContains(charSequence = enabledWrites, other = "pushing a non-default branch")
-            assertContains(charSequence = enabledWrites, other = "creating a draft pull request")
+            assertContains(
+                charSequence = enabledWrites,
+                other = "pushing a non-default branch, as in `git push -u origin refs/heads/NON-DEFAULT-BRANCH`",
+            )
+            assertContains(
+                charSequence = enabledWrites,
+                other =
+                    "creating a draft pull request, as in `gh pr create -R HOST/OWNER/REPO --draft --title TITLE`",
+            )
             assertFalse(actual = "creating a draft release" in reason)
         }
     }
